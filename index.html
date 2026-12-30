@@ -367,19 +367,26 @@
 
 <nav class="bottom-nav" id="bottomNav"></nav>
 
-<!-- MODAL: SETTINGS -->
+<!-- MODAL: SETTINGS (WITH GOOGLE CALENDAR GMAIL SYNC) -->
 <div id="modalSettings" class="modal-bg">
   <div class="modal">
     <div class="modal-head">
-      <h2>Google Sheets Connection</h2>
+      <h2>Settings & Google Calendar</h2>
       <button class="icon-btn" onclick="closeModal('modalSettings')">✕</button>
     </div>
     <label>Google Apps Script Web App URL (/exec)</label>
     <input id="gasUrlInput" placeholder="https://script.google.com/macros/s/.../exec" />
-    <div style="display:flex;gap:8px;margin-top:12px;">
+    <div style="display:flex;gap:8px;margin-top:10px;">
       <button class="btn primary full" onclick="connectGAS()">Connect Live</button>
       <button class="btn" onclick="clearDemoData()">Reset Demo</button>
     </div>
+    <hr style="border:none;border-top:1px solid var(--border);margin:16px 0;" />
+    <label>Google Calendar Gmail ID (Sync Existing Events)</label>
+    <input id="calEmailInput" type="email" placeholder="example@gmail.com" />
+    <p class="meta" style="margin:6px 0 10px;font-size:12px;">
+      One-time step: Share this Google Calendar with the Gmail that owns your Event Manager DB sheet (<strong>Make changes to events</strong>).
+    </p>
+    <button class="btn success full" onclick="syncGoogleCalendar()">📅 Save & Sync Calendar</button>
   </div>
 </div>
 
@@ -484,11 +491,13 @@
 <div id="toast" class="toast"></div>
 
 <script>
-  const STORE_KEY = 'eventpro_v9_data';
+  const STORE_KEY = 'eventpro_v10_data';
   const URL_KEY = 'eventpro_gas_url';
+  const CAL_KEY = 'eventpro_cal_email';
   const SESSION_KEY = 'eventpro_session';
   let statusFilter = 'All';
   let gasUrl = localStorage.getItem(URL_KEY) || '';
+  let calEmail = localStorage.getItem(CAL_KEY) || '';
   let currentUser = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
 
   const DEFAULT_DATA = {
@@ -525,7 +534,7 @@
     return Math.round((target - now) / (1000 * 60 * 60 * 24));
   }
   function saveLocal() { localStorage.setItem(STORE_KEY, JSON.stringify(db)); }
-  function toast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.style.display = 'block'; setTimeout(() => t.style.display = 'none', 2600); }
+  function toast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.style.display = 'block'; setTimeout(() => t.style.display = 'none', 3000); }
 
   function updateBadges() {
     const live = !!gasUrl;
@@ -662,6 +671,10 @@
           id: m['Message ID'], eventId: m['Event ID'], senderUsername: m['Sender Username'],
           senderName: m['Sender Name'], role: m['Role'], message: m['Message'], timestamp: m['Timestamp']
         }));
+        if (data.calendarEmail) {
+          calEmail = data.calendarEmail;
+          localStorage.setItem(CAL_KEY, calEmail);
+        }
         if (currentUser.role === 'CEO' && Array.isArray(data.users)) {
           db.users = data.users.map(u => ({
             username: u['Username'], pin: u['PIN'], role: u['Role'],
@@ -676,6 +689,23 @@
       }
     } catch (e) {
       if (showMsg) toast('Sync failed — check URL');
+    }
+  }
+
+  async function syncGoogleCalendar() {
+    const email = document.getElementById('calEmailInput').value.trim();
+    if (!email || !email.includes('@')) { toast('Enter a valid Gmail ID'); return; }
+    calEmail = email;
+    localStorage.setItem(CAL_KEY, calEmail);
+    if (!gasUrl) { toast('Connect your Google Sheet /exec URL first'); return; }
+    toast('Syncing Google Calendar...');
+    const res = await postToGAS({ action: 'syncCalendar', calendarEmail: email });
+    if (res && res.status === 'ok') {
+      await syncFromGAS(false);
+      closeModal('modalSettings');
+      toast(`Synced! Imported ${res.imported} new event(s)`);
+    } else {
+      toast((res && res.message) || 'Calendar sync failed — make sure it is shared');
     }
   }
 
@@ -1128,7 +1158,7 @@
     }
     renderChatMessages(evId);
     document.getElementById('modalChat').classList.add('open');
-    if (gasUrl) syncFromGAS(false); // Auto-fetch latest operator messages on open
+    if (gasUrl) syncFromGAS(false);
   }
 
   function renderChatMessages(evId) {
@@ -1263,7 +1293,11 @@
     }).join('') || '<div class="card">No events in this month.</div>';
   }
 
-  function openSettings() { document.getElementById('gasUrlInput').value = gasUrl; document.getElementById('modalSettings').classList.add('open'); }
+  function openSettings() {
+    document.getElementById('gasUrlInput').value = gasUrl;
+    document.getElementById('calEmailInput').value = calEmail;
+    document.getElementById('modalSettings').classList.add('open');
+  }
   function connectGAS() {
     gasUrl = document.getElementById('gasUrlInput').value.trim();
     localStorage.setItem(URL_KEY, gasUrl);
