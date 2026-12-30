@@ -108,17 +108,17 @@
       font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 99px;
       border: 1px solid transparent; white-space: nowrap;
     }
-    .status-Confirmed, .status-TRUE { background: var(--success-bg); color: var(--success); border-color: #a7f3d0; }
-    .status-Tentative { background: var(--warning-bg); color: var(--warning); border-color: #fde68a; }
+    .status-Confirmed, .status-TRUE, .status-Attended { background: var(--success-bg); color: var(--success); border-color: #a7f3d0; }
+    .status-Tentative, .status-Pending { background: var(--warning-bg); color: var(--warning); border-color: #fde68a; }
     .status-Completed { background: #f1f5f9; color: #475569; border-color: #cbd5e1; }
-    .status-Cancelled, .status-FALSE { background: var(--danger-bg); color: var(--danger); border-color: #fecaca; }
+    .status-Cancelled, .status-FALSE, .status-Absent { background: var(--danger-bg); color: var(--danger); border-color: #fecaca; }
 
     .meta { font-size: 13px; color: var(--muted); margin: 3px 0; }
     .crew-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
     .tag {
       background: var(--primary-light); color: var(--primary);
-      font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 8px;
-      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 12px; font-weight: 600; padding: 4px 9px; border-radius: 8px;
+      display: inline-flex; align-items: center; gap: 5px;
     }
     .card-foot {
       display: flex; justify-content: space-between; align-items: center;
@@ -135,7 +135,6 @@
     .btn.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
     .btn.success { background: var(--success); color: #fff; border-color: var(--success); }
     .btn.danger { background: var(--danger-bg); color: var(--danger); border-color: #fecaca; }
-    .btn.wa { background: #dcfce7; color: #166534; border-color: #86efac; }
     .btn.full { width: 100%; padding: 12px; font-size: 14px; }
 
     /* KPI Grid */
@@ -155,11 +154,11 @@
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .crew-picker { display: grid; gap: 6px; margin-top: 6px; }
     .crew-opt {
-      display: flex; align-items: center; justify-content: space-between;
+      display: flex; flex-direction: column; align-items: stretch; gap: 6px;
       padding: 8px 10px; border: 1px solid var(--border); border-radius: 10px; font-size: 13px;
     }
     .crew-opt.conflict { border-color: #fca5a5; background: var(--danger-bg); }
-    .crew-opt input { width: auto; margin-right: 8px; }
+    .crew-opt input[type="checkbox"] { width: auto; margin-right: 8px; }
 
     /* Bottom Nav */
     nav.bottom-nav {
@@ -289,7 +288,7 @@
           <select id="evPayMethod"><option>Cash</option><option>Bank Transfer</option><option>JazzCash</option><option>EasyPaisa</option></select>
         </div>
       </div>
-      <label>Assign Crew (conflicts highlighted)</label>
+      <label>Assign Crew & Set Per-Event Fee (conflicts highlighted)</label>
       <div id="crewPicker" class="crew-picker"></div>
       <div style="margin-top:14px;display:flex;gap:8px;">
         <button class="btn primary full" id="saveEventBtn" onclick="saveEvent()">Save Booking</button>
@@ -345,8 +344,8 @@
       <input id="reportMonth" type="month" onchange="renderMyReport()" />
     </div>
     <div class="kpi-grid">
-      <div class="kpi"><div class="kpi-label">Events Worked</div><div class="kpi-val" id="repEvents">0</div></div>
-      <div class="kpi"><div class="kpi-label">Fee Earned</div><div class="kpi-val" id="repEarned">PKR 0</div></div>
+      <div class="kpi"><div class="kpi-label">Attended / Total</div><div class="kpi-val" id="repEvents">0 / 0</div></div>
+      <div class="kpi"><div class="kpi-label">Charges Applied</div><div class="kpi-val" id="repEarned">PKR 0</div></div>
       <div class="kpi"><div class="kpi-label">Cash Received</div><div class="kpi-val" style="color:var(--success);" id="repGiven">PKR 0</div></div>
       <div class="kpi"><div class="kpi-label">Pending Balance</div><div class="kpi-val" style="color:var(--primary);" id="repBalance">PKR 0</div></div>
     </div>
@@ -456,7 +455,7 @@
 <div id="toast" class="toast"></div>
 
 <script>
-  const STORE_KEY = 'eventpro_v4_data';
+  const STORE_KEY = 'eventpro_v5_data';
   const URL_KEY = 'eventpro_gas_url';
   const SESSION_KEY = 'eventpro_session';
   let statusFilter = 'All';
@@ -476,9 +475,9 @@
       { id: 'TM-2', name: 'Bilal', role: 'Videographer', phone: '0302-2223344', rate: 15000, email: '' }
     ],
     assignments: [
-      { eventId: 'EVT-101', memberId: 'TM-1', fee: 18000, date: '2027-01-01' },
-      { eventId: 'EVT-101', memberId: 'TM-2', fee: 15000, date: '2027-01-01' },
-      { eventId: 'EVT-102', memberId: 'TM-1', fee: 18000, date: '2026-12-22' }
+      { eventId: 'EVT-101', memberId: 'TM-1', fee: 18000, date: '2027-01-01', attendance: 'Pending' },
+      { eventId: 'EVT-101', memberId: 'TM-2', fee: 15000, date: '2027-01-01', attendance: 'Pending' },
+      { eventId: 'EVT-102', memberId: 'TM-1', fee: 18000, date: '2026-12-22', attendance: 'Attended' }
     ],
     crewLedger: [
       { id: 'CL-1', memberId: 'TM-1', memberName: 'Hamza', date: '2026-12-20', type: 'Given', amount: 10000, method: 'Cash', notes: 'Advance' }
@@ -606,7 +605,11 @@
       if (data.status === 'ok') {
         const asns = data.assignments || [];
         db.assignments = asns.map(a => ({
-          eventId: a['Event ID'], memberId: a['Member ID'], date: a['Date'], fee: Number(a['Fee'] || 0)
+          eventId: a['Event ID'],
+          memberId: a['Member ID'],
+          date: a['Date'],
+          fee: Number(a['Fee'] || 0),
+          attendance: a['Attendance'] || 'Pending'
         }));
         db.events = (data.events || []).map(ev => {
           const evId = ev['Event ID'];
@@ -677,6 +680,18 @@
     window.open(`https://wa.me/${cleanPhone}?text=${msg}`, '_blank');
   }
 
+  async function toggleAttendance(evId, memberId) {
+    const asn = db.assignments.find(a => a.eventId === evId && a.memberId === memberId);
+    if (!asn) return;
+    const order = ['Pending', 'Attended', 'Absent'];
+    const next = order[(order.indexOf(asn.attendance || 'Pending') + 1) % order.length];
+    asn.attendance = next;
+    saveLocal();
+    await postToGAS({ action: 'updateAttendance', eventId: evId, memberId: memberId, attendance: next, fee: asn.fee });
+    renderEvents();
+    toast(`${crewName(memberId)}: ${next}`);
+  }
+
   function renderEvents() {
     const q = (document.getElementById('eventSearch').value || '').toLowerCase();
     const list = db.events.filter(ev => (statusFilter === 'All' || ev.status === statusFilter) && `${ev.clientName} ${ev.venue} ${ev.eventType}`.toLowerCase().includes(q));
@@ -694,7 +709,18 @@
         <div class="meta">📍 ${ev.venue || '—'}</div>
         <div class="meta">🗓 ${ev.date || '—'} • ${ev.time || ''} ${ev.phone ? '· 📞 ' + ev.phone : ''}</div>
         <div class="crew-tags">
-          ${(ev.crew || []).map(id => `<span class="tag">${crewName(id)} <button style="border:none;background:none;padding:0;cursor:pointer;font-size:12px;" title="WhatsApp Reminder" onclick="sendCrewWhatsApp('${ev.id}','${id}')">💬</button></span>`).join('') || '<span class="meta">No crew assigned</span>'}
+          ${(ev.crew || []).map(id => {
+            const asn = db.assignments.find(a => a.eventId === ev.id && (a.memberId === id || a.memberId === crewName(id)));
+            const att = asn ? (asn.attendance || 'Pending') : 'Pending';
+            const attColor = att === 'Attended' ? 'var(--success)' : att === 'Absent' ? 'var(--danger)' : 'var(--muted)';
+            const feeTxt = asn ? fmt(asn.fee) : '';
+            return `<span class="tag">${crewName(id)} (${feeTxt})
+              <button style="border:none;background:none;padding:0 2px;cursor:pointer;font-size:11px;font-weight:700;color:${attColor};"
+                title="Click to change attendance" onclick="toggleAttendance('${ev.id}','${id}')">[${att}]</button>
+              <button style="border:none;background:none;padding:0;cursor:pointer;font-size:12px;"
+                title="WhatsApp Reminder" onclick="sendCrewWhatsApp('${ev.id}','${id}')">💬</button>
+            </span>`;
+          }).join('') || '<span class="meta">No crew assigned</span>'}
         </div>
         <div class="card-foot">
           <div class="price">${fmt(ev.packagePrice)}</div>
@@ -716,7 +742,25 @@
     document.getElementById('crewPicker').innerHTML = db.crew.map(m => {
       const isBusy = busy.has(m.id) || busy.has(m.name);
       const isChecked = checkedIds.includes(m.id) || checkedIds.includes(m.name);
-      return `<label class="crew-opt ${isBusy ? 'conflict' : ''}" style="margin:0;"><div style="display:flex;align-items:center;"><input type="checkbox" class="crew-chk" value="${m.id}" ${isChecked ? 'checked' : ''} /><span><strong>${m.name}</strong> · ${m.role}</span></div><span style="font-size:11px;font-weight:700;color:${isBusy ? 'var(--danger)' : 'var(--muted)'};">${isBusy ? 'BOOKED' : fmt(m.rate)}</span></label>`;
+      const existingAsn = editingId ? db.assignments.find(a => a.eventId === editingId && a.memberId === m.id) : null;
+      const feeVal = existingAsn ? existingAsn.fee : m.rate;
+      const attVal = existingAsn ? (existingAsn.attendance || 'Pending') : 'Pending';
+      return `
+        <div class="crew-opt ${isBusy ? 'conflict' : ''}">
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <label style="display:flex;align-items:center;margin:0;cursor:pointer;">
+              <input type="checkbox" class="crew-chk" value="${m.id}" data-att="${attVal}" ${isChecked ? 'checked' : ''} />
+              <span><strong>${m.name}</strong> · ${m.role}</span>
+            </label>
+            <span style="font-size:11px;font-weight:700;color:${isBusy ? 'var(--danger)' : 'var(--muted)'};">
+              ${isBusy ? 'BOOKED' : 'Default: ' + fmt(m.rate)}
+            </span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;padding-left:24px;">
+            <span style="font-size:11px;color:var(--muted);">Event Fee (PKR):</span>
+            <input type="number" class="crew-fee-input" data-mid="${m.id}" value="${feeVal}" style="width:120px;padding:4px 8px;font-size:12px;" />
+          </div>
+        </div>`;
     }).join('') || '<div class="meta">Add crew members first.</div>';
   }
 
@@ -755,7 +799,14 @@
     if (!clientName || !date) { toast('Client name and date required'); return; }
     const editingId = document.getElementById('evId').value;
     const selectedIds = [...document.querySelectorAll('.crew-chk:checked')].map(i => i.value);
-    const crewObjs = selectedIds.map(id => { const m = db.crew.find(c => c.id === id); return m ? { id: m.id, name: m.name, rate: m.rate } : { id, name: id, rate: 0 }; });
+    const crewObjs = selectedIds.map(id => {
+      const m = db.crew.find(c => c.id === id);
+      const feeInput = document.querySelector(`.crew-fee-input[data-mid="${id}"]`);
+      const chk = document.querySelector(`.crew-chk[value="${id}"]`);
+      const customFee = feeInput ? Number(feeInput.value || 0) : (m ? m.rate : 0);
+      const att = chk ? (chk.dataset.att || 'Pending') : 'Pending';
+      return { id: id, name: m ? m.name : id, rate: customFee, attendance: att };
+    });
     const base = {
       clientName, phone: document.getElementById('evPhone').value.trim(),
       eventType: document.getElementById('evType').value.trim() || 'Event',
@@ -767,7 +818,7 @@
     if (editingId) {
       const idx = db.events.findIndex(e => e.id === editingId);
       if (idx > -1) db.events[idx] = { ...db.events[idx], ...base, crew: selectedIds };
-      db.assignments = db.assignments.filter(a => a.eventId !== editingId).concat(crewObjs.map(c => ({ eventId: editingId, memberId: c.id, date, fee: c.rate })));
+      db.assignments = db.assignments.filter(a => a.eventId !== editingId).concat(crewObjs.map(c => ({ eventId: editingId, memberId: c.id, date, fee: c.rate, attendance: c.attendance })));
       saveLocal(); await postToGAS({ action: 'updateEvent', eventId: editingId, ...base, crew: crewObjs });
       toast('Event updated');
     } else {
@@ -775,7 +826,7 @@
       const advance = Number(document.getElementById('evAdvance').value || 0);
       const method = document.getElementById('evPayMethod').value;
       db.events.unshift({ id: newId, ...base, crew: selectedIds });
-      db.assignments = db.assignments.concat(crewObjs.map(c => ({ eventId: newId, memberId: c.id, date, fee: c.rate })));
+      db.assignments = db.assignments.concat(crewObjs.map(c => ({ eventId: newId, memberId: c.id, date, fee: c.rate, attendance: c.attendance })));
       if (advance > 0) db.ledger.push({ id: 'PAY-' + Date.now().toString().slice(-6), eventId: newId, clientName, date, amount: advance, method, notes: 'Advance' });
       saveLocal(); await postToGAS({ action: 'addEvent', eventId: newId, ...base, crew: crewObjs, advance, paymentMethod: method });
       toast('Booking saved');
@@ -833,7 +884,7 @@
       const txs = db.crewLedger.filter(cl => cl.memberId === m.id);
       const given = txs.filter(t => t.type === 'Given').reduce((s, t) => s + Number(t.amount || 0), 0);
       const recv = txs.filter(t => t.type === 'Received').reduce((s, t) => s + Number(t.amount || 0), 0);
-      return `<div class="card"><div class="card-head"><div><h3 class="card-title">${m.name}</h3><div class="card-sub">${m.role} · Rate: ${fmt(m.rate)}</div></div><div style="text-align:right;font-size:12px;"><div style="color:var(--muted);">Net Given</div><strong style="color:${given - recv > 0 ? 'var(--danger)' : 'var(--success)'};">${fmt(given - recv)}</strong></div></div><div class="meta">📞 ${m.phone || '—'} ${m.email ? '· ✉️ ' + m.email : ''}</div><div class="meta">Given: ${fmt(given)} · Taken: ${fmt(recv)}</div><div class="card-foot"><div class="btn-row"><button class="btn primary" onclick="openCrewCashModal('${m.id}')">💸 Give / Take Cash</button><button class="btn" onclick="openCrewModal('${m.id}')">✏️ Edit</button><button class="btn danger" onclick="deleteCrew('${m.id}')">Remove</button></div></div></div>`;
+      return `<div class="card"><div class="card-head"><div><h3 class="card-title">${m.name}</h3><div class="card-sub">${m.role} · Default Rate: ${fmt(m.rate)}</div></div><div style="text-align:right;font-size:12px;"><div style="color:var(--muted);">Net Given</div><strong style="color:${given - recv > 0 ? 'var(--danger)' : 'var(--success)'};">${fmt(given - recv)}</strong></div></div><div class="meta">📞 ${m.phone || '—'} ${m.email ? '· ✉️ ' + m.email : ''}</div><div class="meta">Given: ${fmt(given)} · Taken: ${fmt(recv)}</div><div class="card-foot"><div class="btn-row"><button class="btn primary" onclick="openCrewCashModal('${m.id}')">💸 Give / Take Cash</button><button class="btn" onclick="openCrewModal('${m.id}')">✏️ Edit</button><button class="btn danger" onclick="deleteCrew('${m.id}')">Remove</button></div></div></div>`;
     }).join('') || '<div class="card">No crew members.</div>';
   }
 
@@ -983,7 +1034,7 @@
     renderUsers(); toast('User deleted');
   }
 
-  // --- CREW ONLY VIEWS (with 2–3 Day Reminder Banner) ---
+  // --- CREW ONLY VIEWS (Hides Client Price; Applies Charge Only When Attended) ---
   function renderMyEvents() {
     const mid = currentUser.memberId;
     const myEvs = db.events
@@ -1008,6 +1059,13 @@
       const d = daysUntil(ev.date);
       const countdown = d === 0 ? 'TODAY' : d === 1 ? 'Tomorrow' : d > 0 && d <= 3 ? `In ${d} days` : '';
       const badgeHtml = countdown ? `<span class="status-pill status-Tentative" style="margin-right:4px;">${countdown}</span>` : '';
+      const asn = db.assignments.find(a => a.eventId === ev.id && a.memberId === mid);
+      const att = asn ? (asn.attendance || 'Pending') : 'Pending';
+      const myFee = asn ? Number(asn.fee || 0) : 0;
+      const feeLine = att === 'Attended'
+        ? `<div style="margin-top:8px;font-size:13px;font-weight:700;color:var(--success);">My Charge Applied: ${fmt(myFee)}</div>`
+        : `<div style="margin-top:8px;font-size:12px;color:var(--muted);">Attendance: <strong>${att}</strong> · Rate: ${fmt(myFee)} (applied after attendance)</div>`;
+
       return `
         <div class="card">
           <div class="card-head">
@@ -1016,6 +1074,7 @@
           </div>
           <div class="meta">📍 ${ev.venue || '—'}</div>
           <div class="meta">🗓 ${ev.date || '—'} • ${ev.time || ''}</div>
+          ${feeLine}
         </div>
       `;
     }).join('');
@@ -1042,19 +1101,30 @@
     const mid = currentUser.memberId;
     const month = document.getElementById('reportMonth').value || today().slice(0, 7);
     const monthEvs = db.events.filter(ev => ev.status !== 'Cancelled' && (ev.crew || []).includes(mid) && String(ev.date || '').startsWith(month));
-    const crewObj = db.crew.find(c => c.id === mid);
-    const earned = monthEvs.reduce((s, ev) => {
+
+    const attendedEvs = monthEvs.filter(ev => {
       const asn = db.assignments.find(a => a.eventId === ev.id && a.memberId === mid);
-      return s + Number((asn && asn.fee) || (crewObj && crewObj.rate) || 0);
+      return asn && asn.attendance === 'Attended';
+    });
+    const earned = attendedEvs.reduce((s, ev) => {
+      const asn = db.assignments.find(a => a.eventId === ev.id && a.memberId === mid);
+      return s + Number((asn && asn.fee) || 0);
     }, 0);
+
     const mTxs = db.crewLedger.filter(cl => cl.memberId === mid && String(cl.date || '').startsWith(month));
     const received = mTxs.filter(t => t.type === 'Given').reduce((s, t) => s + Number(t.amount || 0), 0)
                    - mTxs.filter(t => t.type === 'Received').reduce((s, t) => s + Number(t.amount || 0), 0);
-    document.getElementById('repEvents').textContent = monthEvs.length;
+
+    document.getElementById('repEvents').textContent = `${attendedEvs.length} / ${monthEvs.length}`;
     document.getElementById('repEarned').textContent = fmt(earned);
     document.getElementById('repGiven').textContent = fmt(received);
     document.getElementById('repBalance').textContent = fmt(earned - received);
-    document.getElementById('repEventsList').innerHTML = monthEvs.map(ev => `<div class="card"><h3 class="card-title">${ev.clientName}</h3><div class="meta">${ev.eventType} · ${ev.date} · ${ev.venue || '—'}</div></div>`).join('') || '<div class="card">No events in this month.</div>';
+    document.getElementById('repEventsList').innerHTML = monthEvs.map(ev => {
+      const asn = db.assignments.find(a => a.eventId === ev.id && a.memberId === mid);
+      const att = asn ? (asn.attendance || 'Pending') : 'Pending';
+      const feeTxt = att === 'Attended' ? fmt(asn.fee) : 'Not applied';
+      return `<div class="card"><div class="card-head"><div><h3 class="card-title">${ev.clientName}</h3><div class="meta">${ev.eventType} · ${ev.date}</div></div><span class="status-pill status-${att}">${att}</span></div><div class="meta" style="margin-top:4px;">Charge: <strong>${feeTxt}</strong></div></div>`;
+    }).join('') || '<div class="card">No events in this month.</div>';
   }
 
   function openSettings() { document.getElementById('gasUrlInput').value = gasUrl; document.getElementById('modalSettings').classList.add('open'); }
