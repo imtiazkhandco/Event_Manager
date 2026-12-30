@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <!-- iOS & Mobile Viewport with safe-area support -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="EventPro" />
+  <meta name="theme-color" content="#4f46e5" />
+
+  <!-- Inline SVG App Icon for iOS Home Screen & Favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='28' fill='%234f46e5'/%3E%3Cpath d='M36 42h48a8 8 0 0 1 8 8v34a8 8 0 0 1-8 8H36a8 8 0 0 1-8-8V50a8 8 0 0 1 8-8z' fill='none' stroke='%23fff' stroke-width='7'/%3E%3Cpath d='M44 30v16M76 30v16M28 60h64' stroke='%23fff' stroke-width='7' stroke-linecap='round'/%3E%3Ccircle cx='60' cy='76' r='6' fill='%23a5b4fc'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='28' fill='%234f46e5'/%3E%3Cpath d='M36 42h48a8 8 0 0 1 8 8v34a8 8 0 0 1-8 8H36a8 8 0 0 1-8-8V50a8 8 0 0 1 8-8z' fill='none' stroke='%23fff' stroke-width='7'/%3E%3Cpath d='M44 30v16M76 30v16M28 60h64' stroke='%23fff' stroke-width='7' stroke-linecap='round'/%3E%3Ccircle cx='60' cy='76' r='6' fill='%23a5b4fc'/%3E%3C/svg%3E" />
+
+  <title>EventPro — Event & Crew Manager</title>
+
+  <!-- Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'] },
+          colors: {
+            brand: { 50: '#eef2ff', 100: '#e0e7ff', 500: '#6366f1', 600: '#4f46e5', 700: '#4338ca' }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Base iOS-friendly mobile feel */
+    * { -webkit-tap-highlight-color: transparent; }
+    html, body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f1f5f9;
+      overscroll-behavior-y: none;
+    }
+
+    /* Safe area padding for iPhone notch & home indicator */
+    .safe-top { padding-top: max(env(safe-area-inset-top), 0.75rem); }
+    .safe-bottom { padding-bottom: max(env(safe-area-inset-bottom), 0.65rem); }
+
+    /* Smooth tab view transition */
+    .tab-view { display: none; animation: fadeIn 0.22s ease-out; }
+    .tab-view.active { display: block; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Slide-up modal sheet */
+    .sheet-backdrop { opacity: 0; pointer-events: none; transition: opacity 0.2s ease; }
+    .sheet-backdrop.open { opacity: 1; pointer-events: auto; }
+    .sheet-panel { transform: translateY(100%); transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
+    .sheet-backdrop.open .sheet-panel { transform: translateY(0); }
+
+    /* Custom subtle scrollbar */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="text-slate-800 antialiased flex justify-center min-h-screen">
+
+  <!-- Mobile App Shell (Centered phone-width on desktop, full viewport on mobile) -->
+  <div class="w-full max-w-md bg-slate-50 min-h-screen flex flex-col relative shadow-2xl sm:border-x sm:border-slate-200">
+
+    <!-- Top App Header -->
+    <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200/80 px-4 pb-3 safe-top">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-brand-600 flex items-center justify-center shadow-sm shadow-brand-500/30">
+            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <rect x="3" y="5" width="18" height="16" rx="3"></rect>
+              <path d="M8 3v4M16 3v4M3 10h18" stroke-linecap="round"></path>
+            </svg>
+          </div>
+          <div>
+            <h1 id="headerTitle" class="text-base font-bold text-slate-900 leading-tight">Events</h1>
+            <div class="flex items-center gap-1.5">
+              <span id="modeBadge" class="inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wide px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-700">
+                <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> Demo Mode
+              </span>
+              <span id="headerSubtitle" class="text-[11px] text-slate-500">LocalStorage</span>
+            </div>
+          </div>
+        </div>
+
+        <button id="openSettingsBtn" aria-label="Settings & Apps Script Guide" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 transition text-slate-600">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+            <circle cx="12" cy="12" r="3"></circle>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Scrollable Content -->
+    <main class="flex-1 overflow-y-auto px-4 pt-4 pb-28">
+
+      <!-- Toast Notification -->
+      <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 hidden bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2 max-w-[90%]">
+        <span id="toastIcon">✓</span>
+        <span id="toastMsg">Saved successfully</span>
+      </div>
+
+      <!-- ========================================================= -->
+      <!-- TAB 1: EVENTS                                             -->
+      <!-- ========================================================= -->
+      <section id="tab-events" class="tab-view active space-y-4">
+        <!-- Search & Status Filter -->
+        <div class="space-y-2.5">
+          <div class="relative">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3" stroke-linecap="round"></path>
+            </svg>
+            <input id="eventSearch" type="text" placeholder="Search client, venue, event type..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500" />
+          </div>
+          <div id="eventStatusFilters" class="flex gap-2 overflow-x-auto no-scrollbar pb-0.5">
+            <button data-status="All" class="status-chip px-3 py-1.5 rounded-full text-xs font-semibold bg-brand-600 text-white whitespace-nowrap">All</button>
+            <button data-status="Confirmed" class="status-chip px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-600 whitespace-nowrap">Confirmed</button>
+            <button data-status="Tentative" class="status-chip px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-600 whitespace-nowrap">Tentative</button>
+            <button data-status="Completed" class="status-chip px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-600 whitespace-nowrap">Completed</button>
+          </div>
+        </div>
+
+        <!-- Upcoming Events Container -->
+        <div id="eventsList" class="space-y-3"></div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- TAB 2: ADD BOOKING (WITH CREW CONFLICT DETECTION)         -->
+      <!-- ========================================================= -->
+      <section id="tab-add" class="tab-view space-y-4">
+        <form id="bookingForm" class="bg-white rounded-2xl border border-slate-200 p-4 space-y-3.5 shadow-sm">
+          <h2 class="text-sm font-bold text-slate-900">New Event Booking</h2>
+
+          <div class="grid grid-cols-1 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Client Name *</label>
+              <input id="bClientName" required type="text" placeholder="e.g. Tariq Mehmood" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500" />
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Phone *</label>
+                <input id="bPhone" required type="tel" placeholder="0300-1234567" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Event Type *</label>
+                <select id="bType" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500">
+                  <option>Barat / Wedding</option>
+                  <option>Mehndi Night</option>
+                  <option>Walima</option>
+                  <option>Nikkah</option>
+                  <option>Corporate Event</option>
+                  <option>Bridal Shoot</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Venue / Location *</label>
+              <input id="bVenue" required type="text" placeholder="e.g. Serena Hotel, Islamabad" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500" />
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Event Date *</label>
+                <input id="bDate" required type="date" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Start Time</label>
+                <input id="bTime" type="time" value="18:00" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Package Price (PKR) *</label>
+                <input id="bPackage" required type="number" min="0" placeholder="180000" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Advance Paid (PKR)</label>
+                <input id="bAdvance" type="number" min="0" value="0" placeholder="50000" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Payment Method</label>
+                <select id="bMethod" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500">
+                  <option>Bank Transfer</option>
+                  <option>Cash</option>
+                  <option>JazzCash</option>
+                  <option>EasyPaisa</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Booking Status</label>
+                <select id="bStatus" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500">
+                  <option>Confirmed</option>
+                  <option>Tentative</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Crew Selection with Conflict Detection -->
+          <div class="pt-2 border-t border-slate-100">
+            <div class="flex items-center justify-between mb-2">
+              <label class="text-xs font-bold text-slate-800">Assign Crew Members</label>
+              <span id="selectedCrewCount" class="text-[11px] font-semibold text-brand-600">0 selected</span>
+            </div>
+
+            <!-- Live Conflict Alert Banner -->
+            <div id="conflictBanner" class="hidden mb-2.5 p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs flex items-start gap-2">
+              <svg class="w-4 h-4 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m0 3.75h.008M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"></path>
+              </svg>
+              <span id="conflictBannerText">One or more selected crew members are already booked on this date!</span>
+            </div>
+
+            <div id="crewPickerList" class="grid grid-cols-1 gap-1.5 max-h-56 overflow-y-auto pr-1"></div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Notes</label>
+            <textarea id="bNotes" rows="2" placeholder="Special drone shots, album requirements..." class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500"></textarea>
+          </div>
+
+          <button type="submit" class="w-full py-3 rounded-xl bg-brand-600 hover:bg-brand-700 active:scale-[0.98] transition text-white font-semibold text-sm shadow-md shadow-brand-500/25">
+            Save Event Booking
+          </button>
+        </form>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- TAB 3: CLIENT CASH FLOW LEDGER                            -->
+      <!-- ========================================================= -->
+      <section id="tab-ledger" class="tab-view space-y-4">
+        <!-- KPI Summary Grid -->
+        <div class="grid grid-cols-2 gap-3">
+          <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm">
+            <p class="text-[11px] font-medium text-slate-500">Total Receivables</p>
+            <p id="kpiTotal" class="text-base font-extrabold text-slate-900 mt-0.5">PKR 0</p>
+          </div>
+          <div class="bg-emerald-50 rounded-2xl border border-emerald-200/80 p-3.5">
+            <p class="text-[11px] font-medium text-emerald-700">Collected Total</p>
+            <p id="kpiCollected" class="text-base font-extrabold text-emerald-800 mt-0.5">PKR 0</p>
+          </div>
+          <div class="bg-amber-50 rounded-2xl border border-amber-200/80 p-3.5">
+            <p class="text-[11px] font-medium text-amber-700">Remaining Due</p>
+            <p id="kpiRemaining" class="text-base font-extrabold text-amber-800 mt-0.5">PKR 0</p>
+          </div>
+          <div class="bg-indigo-50 rounded-2xl border border-indigo-200/80 p-3.5">
+            <p class="text-[11px] font-medium text-indigo-700">Crew Payables</p>
+            <p id="kpiCrewPay" class="text-base font-extrabold text-indigo-800 mt-0.5">PKR 0</p>
+          </div>
+        </div>
+
+        <!-- Filter Chips -->
+        <div id="ledgerFilters" class="flex gap-2 overflow-x-auto no-scrollbar">
+          <button data-filter="All" class="ledger-chip px-3 py-1.5 rounded-full text-xs font-semibold bg-brand-600 text-white whitespace-nowrap">All Balances</button>
+          <button data-filter="Due" class="ledger-chip px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-600 whitespace-nowrap">Balance Due</button>
+          <button data-filter="Paid" class="ledger-chip px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-600 whitespace-nowrap">Fully Paid</button>
+        </div>
+
+        <!-- Client Ledger Cards -->
+        <div id="ledgerList" class="space-y-3"></div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- TAB 4: CREW DIRECTORY                                     -->
+      <!-- ========================================================= -->
+      <section id="tab-crew" class="tab-view space-y-4">
+        <div id="crewRoleFilters" class="flex gap-2 overflow-x-auto no-scrollbar pb-0.5">
+          <button data-role="All" class="role-chip px-3 py-1.5 rounded-full text-xs font-semibold bg-brand-600 text-white whitespace-nowrap">All Roles</button>
+          <button data-role="Photographer" class="role-chip px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-600 whitespace-nowrap">Photographer</button>
+          <button data-role="Videographer" class="role-chip px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-600 whitespace-nowrap">Videographer</button>
+          <button data-role="Drone Operator" class="role-chip px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-600 whitespace-nowrap">Drone</button>
+          <button data-role="Editor" class="role-chip px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-600 whitespace-nowrap">Editor</button>
+        </div>
+
+        <div id="crewDirectoryList" class="space-y-2.5"></div>
+      </section>
+
+    </main>
+
+    <!-- Sticky iOS Bottom Navigation Bar -->
+    <nav class="fixed bottom-0 w-full max-w-md z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 px-2 pt-2 safe-bottom">
+      <div class="grid grid-cols-4 gap-1">
+        <button data-tab="events" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-brand-600 font-semibold">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M8 3v4M16 3v4M3 10h18" stroke-linecap="round"></path>
+          </svg>
+          <span class="text-[10px]">Events</span>
+        </button>
+
+        <button data-tab="add" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 font-medium">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="9"></circle><path d="M12 8v8M8 12h8" stroke-linecap="round"></path>
+          </svg>
+          <span class="text-[10px]">Add</span>
+        </button>
+
+        <button data-tab="ledger" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 font-medium">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18.75a60.07 60.07 0 0115.797 2.101c.727.198 1.453-.342 1.453-1.096V18.75M3.75 4.5v.75A.75.75 0 013 6h-.75m0 0v-.375c0-.621.504-1.125 1.125-1.125H20.25M2.25 6v9m18-10.5v.75c0 .414.336.75.75.75h.75m-1.5-1.5h.375c.621 0 1.125.504 1.125 1.125v9.75c0 .621-.504 1.125-1.125 1.125h-.375m1.5-1.5H21a.75.75 0 00-.75.75v.75m0 0H3.75m0 0h-.375a1.125 1.125 0 01-1.125-1.125V15m1.5 1.5v-.75A.75.75 0 003 15h-.75M15 10.5a3 3 0 11-6 0 3 3 0 016 0z"></path>
+          </svg>
+          <span class="text-[10px]">Ledger</span>
+        </button>
+
+        <button data-tab="crew" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 font-medium">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z"></path>
+          </svg>
+          <span class="text-[10px]">Crew</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- ========================================================= -->
+    <!-- MODAL: RECORD PAYMENT INSTALLMENT                         -->
+    <!-- ========================================================= -->
+    <div id="paymentModal" class="sheet-backdrop fixed inset-0 z-40 bg-slate-900/50 flex items-end justify-center">
+      <div class="sheet-panel w-full max-w-md bg-white rounded-t-3xl p-5 safe-bottom shadow-2xl">
+        <div class="w-10 h-1 bg-slate-300 rounded-full mx-auto mb-4"></div>
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h3 class="text-base font-bold text-slate-900">Record Payment</h3>
+            <p id="payModalClient" class="text-xs text-slate-500">Client Name</p>
+          </div>
+          <button onclick="closeModal('paymentModal')" class="p-2 rounded-full bg-slate-100 text-slate-500">✕</button>
+        </div>
+
+        <form id="paymentForm" class="space-y-3">
+          <input type="hidden" id="payEventId" />
+          <div class="bg-slate-50 rounded-xl p-3 flex justify-between text-xs">
+            <span class="text-slate-500">Remaining Balance</span>
+            <span id="payModalDue" class="font-bold text-amber-700">PKR 0</span>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Amount Received (PKR) *</label>
+            <input id="payAmount" required type="number" min="1" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/30" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Method</label>
+              <select id="payMethod" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm">
+                <option>Bank Transfer</option>
+                <option>Cash</option>
+                <option>JazzCash</option>
+                <option>EasyPaisa</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Date</label>
+              <input id="payDate" type="date" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm" />
+            </div>
+          </div>
+          <button type="submit" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-sm">
+            Save Payment
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODAL: SETTINGS & GOOGLE APPS SCRIPT SETUP GUIDE          -->
+    <!-- ========================================================= -->
+    <div id="settingsModal" class="sheet-backdrop fixed inset-0 z-40 bg-slate-900/50 flex items-end justify-center">
+      <div class="sheet-panel w-full max-w-md bg-white rounded-t-3xl p-5 max-h-[88vh] flex flex-col shadow-2xl safe-bottom">
+        <div class="w-10 h-1 bg-slate-300 rounded-full mx-auto mb-3 shrink-0"></div>
+        <div class="flex items-center justify-between mb-3 shrink-0">
+          <h3 class="text-base font-bold text-slate-900">Settings & Apps Script</h3>
+          <button onclick="closeModal('settingsModal')" class="p-2 rounded-full bg-slate-100 text-slate-500">✕</button>
+        </div>
+
+        <div class="overflow-y-auto space-y-4 pr-1 text-xs">
+          <!-- Connection URL -->
+          <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200 space-y-2.5">
+            <label class="block font-bold text-slate-800">Google Apps Script Web App URL</label>
+            <input id="gasUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs" />
+            <div class="flex gap-2">
+              <button id="saveGasUrlBtn" class="flex-1 py-2 rounded-xl bg-brand-600 text-white font-semibold">Connect Live</button>
+              <button id="resetDemoBtn" class="px-3 py-2 rounded-xl bg-slate-200 text-slate-700 font-semibold">Reset Demo</button>
+            </div>
+            <p class="text-[11px] text-slate-500">Leave blank to stay in offline <b>Demo Mode</b> using localStorage.</p>
+          </div>
+
+          <!-- Collapsible Apps Script Guide -->
+          <details open class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+            <summary class="px-3.5 py-3 font-bold text-slate-800 cursor-pointer bg-slate-50 flex justify-between items-center">
+              <span>Apps Script Backend (Code.gs)</span>
+              <span class="text-brand-600 text-[11px]">Copy & Deploy</span>
+            </summary>
+            <div class="p-3 space-y-2">
+              <p class="text-[11px] text-slate-600 leading-relaxed">
+                1. Create a Google Sheet with 4 tabs: <b>Events</b>, <b>Client_Ledger</b>, <b>Team_Directory</b>, <b>Crew_Assignments</b>.<br/>
+                2. Open <b>Extensions → Apps Script</b>, paste the code below, and click <b>Deploy → New deployment → Web app</b> (Access: Anyone).
+              </p>
+              <div class="relative">
+                <button id="copyGasCodeBtn" class="absolute top-2 right-2 px-2.5 py-1 rounded-lg bg-slate-700 text-white text-[10px] font-semibold">Copy Code</button>
+                <pre id="gasCodeBlock" class="bg-slate-900 text-slate-100 p-3 rounded-xl text-[10px] overflow-x-auto leading-relaxed"><code>// Code.gs — EventPro Backend Adapter
+const SHEETS = {
+  events: 'Events',
+  ledger: 'Client_Ledger',
+  crew: 'Team_Directory',
+  assignments: 'Crew_Assignments'
+};
+
+function doGet(e) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const payload = {
+    events: readSheet_(ss, SHEETS.events),
+    ledger: readSheet_(ss, SHEETS.ledger),
+    crew: readSheet_(ss, SHEETS.crew),
+    assignments: readSheet_(ss, SHEETS.assignments)
+  };
+  return json_(payload);
+}
+
+function doPost(e) {
+  const body = JSON.parse(e.postData.contents);
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+
+  if (body.action === 'createEvent') {
+    const sh = ss.getSheetByName(SHEETS.events);
+    const ev = body.event;
+    sh.appendRow([ev.id, ev.clientName, ev.phone, ev.type, ev.venue, ev.date, ev.time, ev.packagePrice, ev.status, ev.notes]);
+    if (ev.advancePaid > 0) {
+      ss.getSheetByName(SHEETS.ledger).appendRow([
+        'PAY-' + Date.now(), ev.id, ev.date, ev.advancePaid, ev.method || 'Bank Transfer', 'Advance'
+      ]);
+    }
+    const asSh = ss.getSheetByName(SHEETS.assignments);
+    (ev.crewIds || []).forEach(cid => asSh.appendRow([ev.id, cid, 'Pending']));
+    return json_({ ok: true, id: ev.id });
+  }
+
+  if (body.action === 'recordPayment') {
+    const p = body.payment;
+    ss.getSheetByName(SHEETS.ledger).appendRow([
+      'PAY-' + Date.now(), p.eventId, p.date, p.amount, p.method, 'Installment'
+    ]);
+    return json_({ ok: true });
+  }
+  return json_({ ok: false, error: 'Unknown action' });
+}
+
+function readSheet_(ss, name) {
+  const sh = ss.getSheetByName(name);
+  if (!sh) return [];
+  const data = sh.getDataRange().getValues();
+  if (data.length < 2) return [];
+  const headers = data[0];
+  return data.slice(1).map(r => Object.fromEntries(headers.map((h, i) => [h, r[i]])));
+}
+
+function json_(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}</code></pre>
+              </div>
+            </div>
+          </details>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- APPLICATION LOGIC & GOOGLE APPS SCRIPT ADAPTER            -->
+  <!-- ========================================================= -->
+  <script>
+    // Configurable Google Apps Script Web App URL
+    let GAS_WEB_APP_URL = localStorage.getItem('eventpro_gas_url') || '';
+    const STORAGE_KEY = 'eventpro_demo_data_v1';
+
+    // Default realistic demo dataset (PKR)
+    const DEFAULT_DATA = {
+      crew: [
+        { id: 'C1', name: 'Bilal Ahmed', role: 'Photographer', phone: '0300-4411220', rate: 18000, payoutStatus: 'Pending' },
+        { id: 'C2', name: 'Zainab Tariq', role: 'Photographer', phone: '0321-5522331', rate: 16000, payoutStatus: 'Paid' },
+        { id: 'C3', name: 'Usman Raza', role: 'Videographer', phone: '0333-6633442', rate: 22000, payoutStatus: 'Pending' },
+        { id: 'C4', name: 'Hamza Malik', role: 'Drone Operator', phone: '0301-7744553', rate: 15000, payoutStatus: 'Pending' },
+        { id: 'C5', name: 'Sana Farooq', role: 'Editor', phone: '0345-8855664', rate: 12000, payoutStatus: 'Paid' },
+        { id: 'C6', name: 'Adeel Qureshi', role: 'Videographer', phone: '0312-9966775', rate: 20000, payoutStatus: 'Pending' }
+      ],
+      events: [
+        {
+          id: 'EV-101',
+          clientName: 'Dr. Salman Khurshid',
+          phone: '0300-8812345',
+          type: 'Barat / Wedding',
+          venue: 'Serena Hotel, Islamabad',
+          date: '2027-01-03',
+          time: '19:00',
+          packagePrice: 240000,
+          status: 'Confirmed',
+          notes: 'Full cinema coverage + same-day edit reel',
+          crewIds: ['C1', 'C3', 'C4']
+        },
+        {
+          id: 'EV-102',
+          clientName: 'Hina & Fahad',
+          phone: '0322-7744112',
+          type: 'Mehndi Night',
+          venue: 'Marquee 18, F-10',
+          date: '2027-01-03',
+          time: '20:00',
+          packagePrice: 130000,
+          status: 'Confirmed',
+          notes: 'Focus on stage & family portraits',
+          crewIds: ['C2', 'C6']
+        },
+        {
+          id: 'EV-103',
+          clientName: 'Apex Tech Summit',
+          phone: '0331-5599001',
+          type: 'Corporate Event',
+          venue: 'Pak-China Center, G-6',
+          date: '2027-01-08',
+          time: '09:30',
+          packagePrice: 95000,
+          status: 'Tentative',
+          notes: 'Keynote photos + highlight video',
+          crewIds: ['C1', 'C5']
+        },
+        {
+          id: 'EV-104',
+          clientName: 'Kamran Siddiqui',
+          phone: '0345-2211998',
+          type: 'Walima',
+          venue: 'Islamabad Club',
+          date: '2026-12-22',
+          time: '18:30',
+          packagePrice: 175000,
+          status: 'Completed',
+          notes: '2 luxury albums included',
+          crewIds: ['C2', 'C3', 'C5']
+        }
+      ],
+      ledger: [
+        { id: 'PAY-1', eventId: 'EV-101', date: '2026-12-15', amount: 100000, method: 'Bank Transfer', note: 'Advance' },
+        { id: 'PAY-2', eventId: 'EV-102', date: '2026-12-18', amount: 65000, method: 'JazzCash', note: 'Advance' },
+        { id: 'PAY-3', eventId: 'EV-104', date: '2026-12-22', amount: 175000, method: 'Cash', note: 'Full Settlement' }
+      ]
+    };
+
+    let state = {
+      data: loadDemoData(),
+      eventStatusFilter: 'All',
+      eventSearch: '',
+      ledgerFilter: 'All',
+      crewRoleFilter: 'All',
+      selectedCrewIds: new Set()
+    };
+
+    // Format PKR currency cleanly
+    const fmtPKR = (n) => 'PKR ' + Number(n || 0).toLocaleString('en-PK');
+
+    function loadDemoData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : structuredClone(DEFAULT_DATA);
+      } catch (e) {
+        return structuredClone(DEFAULT_DATA);
+      }
+    }
+
+    function saveDemoData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.data));
+      } catch (e) {
+        console.warn('LocalStorage save failed:', e);
+      }
+    }
+
+    // Toast helper (replaces alert)
+    function showToast(msg, isError = false) {
+      const el = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      document.getElementById('toastIcon').textContent = isError ? '⚠' : '✓';
+      el.className = `fixed top-20 left-1/2 -translate-x-1/2 z-50 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2 max-w-[90%] ${isError ? 'bg-rose-600' : 'bg-slate-900'}`;
+      el.classList.remove('hidden');
+      setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    // Modal helpers
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    // Get total paid for an event
+    function getEventPaid(eventId) {
+      return state.data.ledger
+        .filter(p => p.eventId === eventId)
+        .reduce((sum, p) => sum + Number(p.amount || 0), 0);
+    }
+
+    // Update top mode indicator
+    function updateModeUI() {
+      const badge = document.getElementById('modeBadge');
+      const sub = document.getElementById('headerSubtitle');
+      if (GAS_WEB_APP_URL) {
+        badge.className = 'inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wide px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700';
+        badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Live GAS';
+        sub.textContent = 'Google Sheets';
+      } else {
+        badge.className = 'inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wide px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-700';
+        badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> Demo Mode';
+        sub.textContent = 'LocalStorage';
+      }
+    }
+
+    // =========================================================
+    // RENDER TAB 1: EVENTS
+    // =========================================================
+    function renderEvents() {
+      const container = document.getElementById('eventsList');
+      const q = state.eventSearch.toLowerCase();
+      const filtered = state.data.events
+        .filter(ev => state.eventStatusFilter === 'All' || ev.status === state.eventStatusFilter)
+        .filter(ev =>
+          ev.clientName.toLowerCase().includes(q) ||
+          ev.venue.toLowerCase().includes(q) ||
+          ev.type.toLowerCase().includes(q)
+        )
+        .sort((a, b) => a.date.localeCompare(b.date));
+
+      if (!filtered.length) {
+        container.innerHTML = `<div class="text-center py-10 bg-white rounded-2xl border border-slate-200 text-slate-400 text-sm">No matching events found.</div>`;
+        return;
+      }
+
+      const statusStyles = {
+        Confirmed: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+        Tentative: 'bg-amber-50 text-amber-700 border-amber-200',
+        Completed: 'bg-slate-100 text-slate-600 border-slate-200'
+      };
+
+      container.innerHTML = filtered.map(ev => {
+        const crewTags = (ev.crewIds || []).map(cid => {
+          const member = state.data.crew.find(c => c.id === cid);
+          return member ? `<span class="px-2 py-0.5 rounded-md bg-brand-50 text-brand-700 text-[10px] font-semibold">${member.name.split(' ')[0]}</span>` : '';
+        }).join('');
+
+        return `
+          <article class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-bold text-slate-900">${ev.clientName}</h3>
+                <p class="text-xs font-medium text-brand-600">${ev.type}</p>
+              </div>
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${statusStyles[ev.status] || statusStyles.Confirmed}">${ev.status}</span>
+            </div>
+            <div class="text-xs text-slate-600 space-y-1">
+              <div class="flex items-center gap-1.5">
+                <span class="text-slate-400">📍</span><span>${ev.venue}</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="text-slate-400">📅</span><span>${ev.date} • ${ev.time || '18:00'}</span>
+              </div>
+            </div>
+            <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
+              <div class="flex flex-wrap gap-1">${crewTags || '<span class="text-[10px] text-slate-400">No crew assigned</span>'}</div>
+              <span class="text-xs font-bold text-slate-800 whitespace-nowrap">${fmtPKR(ev.packagePrice)}</span>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // =========================================================
+    // RENDER TAB 2: CREW PICKER + CONFLICT DETECTION
+    // =========================================================
+    function renderCrewPicker() {
+      const dateVal = document.getElementById('bDate').value;
+      const list = document.getElementById('crewPickerList');
+      const banner = document.getElementById('conflictBanner');
+      const bannerText = document.getElementById('conflictBannerText');
+      const countEl = document.getElementById('selectedCrewCount');
+
+      // Find crew booked on selected date
+      const bookedMap = {};
+      if (dateVal) {
+        state.data.events.forEach(ev => {
+          if (ev.date === dateVal && ev.status !== 'Completed') {
+            (ev.crewIds || []).forEach(cid => {
+              bookedMap[cid] = ev.clientName;
+            });
+          }
+        });
+      }
+
+      const conflicts = [];
+      state.selectedCrewIds.forEach(cid => {
+        if (bookedMap[cid]) {
+          const m = state.data.crew.find(c => c.id === cid);
+          if (m) conflicts.push(`${m.name} (${bookedMap[cid]})`);
+        }
+      });
+
+      if (conflicts.length) {
+        banner.classList.remove('hidden');
+        bannerText.textContent = `Conflict on ${dateVal}: ${conflicts.join(', ')} already booked!`;
+      } else {
+        banner.classList.add('hidden');
+      }
+
+      countEl.textContent = `${state.selectedCrewIds.size} selected`;
+
+      list.innerHTML = state.data.crew.map(c => {
+        const isSelected = state.selectedCrewIds.has(c.id);
+        const bookedFor = bookedMap[c.id];
+        return `
+          <label class="flex items-center justify-between p-2.5 rounded-xl border cursor-pointer transition ${
+            isSelected
+              ? (bookedFor ? 'bg-rose-50 border-rose-300' : 'bg-brand-50 border-brand-400')
+              : 'bg-slate-50 border-slate-200'
+          }">
+            <div class="flex items-center gap-2.5">
+              <input type="checkbox" ${isSelected ? 'checked' : ''} data-crew-id="${c.id}" class="crew-checkbox w-4 h-4 accent-brand-600 rounded" />
+              <div>
+                <p class="text-xs font-semibold text-slate-900">${c.name}</p>
+                <p class="text-[10px] text-slate-500">${c.role} • ${fmtPKR(c.rate)}</p>
+              </div>
+            </div>
+            ${bookedFor ? `<span class="text-[9px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">Booked</span>` : `<span class="text-[9px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">Free</span>`}
+          </label>
+        `;
+      }).join('');
+
+      document.querySelectorAll('.crew-checkbox').forEach(cb => {
+        cb.addEventListener('change', (e) => {
+          const id = e.target.getAttribute('data-crew-id');
+          if (e.target.checked) state.selectedCrewIds.add(id);
+          else state.selectedCrewIds.delete(id);
+          renderCrewPicker();
+        });
+      });
+    }
+
+    // =========================================================
+    // RENDER TAB 3: CLIENT CASH FLOW LEDGER
+    // =========================================================
+    function renderLedger() {
+      const totalReceivables = state.data.events.reduce((s, ev) => s + Number(ev.packagePrice || 0), 0);
+      const totalCollected = state.data.ledger.reduce((s, p) => s + Number(p.amount || 0), 0);
+      const remainingDue = Math.max(0, totalReceivables - totalCollected);
+
+      // Estimate total crew payables for upcoming/active events
+      const crewPayables = state.data.events.reduce((sum, ev) => {
+        const evCrewCost = (ev.crewIds || []).reduce((cs, cid) => {
+          const m = state.data.crew.find(c => c.id === cid);
+          return cs + (m ? Number(m.rate || 0) : 0);
+        }, 0);
+        return sum + evCrewCost;
+      }, 0);
+
+      document.getElementById('kpiTotal').textContent = fmtPKR(totalReceivables);
+      document.getElementById('kpiCollected').textContent = fmtPKR(totalCollected);
+      document.getElementById('kpiRemaining').textContent = fmtPKR(remainingDue);
+      document.getElementById('kpiCrewPay').textContent = fmtPKR(crewPayables);
+
+      const filtered = state.data.events.filter(ev => {
+        const paid = getEventPaid(ev.id);
+        const due = Math.max(0, ev.packagePrice - paid);
+        if (state.ledgerFilter === 'Due') return due > 0;
+        if (state.ledgerFilter === 'Paid') return due === 0;
+        return true;
+      });
+
+      const list = document.getElementById('ledgerList');
+      list.innerHTML = filtered.map(ev => {
+        const paid = getEventPaid(ev.id);
+        const due = Math.max(0, ev.packagePrice - paid);
+        const pct = ev.packagePrice > 0 ? Math.min(100, Math.round((paid / ev.packagePrice) * 100)) : 0;
+        const lastPay = state.data.ledger.filter(p => p.eventId === ev.id).slice(-1)[0];
+
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-2.5">
+            <div class="flex items-start justify-between">
+              <div>
+                <h3 class="text-sm font-bold text-slate-900">${ev.clientName}</h3>
+                <p class="text-[11px] text-slate-500">${ev.type} • ${ev.date}</p>
+              </div>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${due === 0 ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">
+                ${due === 0 ? 'Paid' : 'Due'}
+              </span>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 text-center bg-slate-50 rounded-xl p-2 text-[11px]">
+              <div><p class="text-slate-400">Package</p><p class="font-bold text-slate-800">${(ev.packagePrice / 1000).toFixed(0)}k</p></div>
+              <div><p class="text-slate-400">Paid</p><p class="font-bold text-emerald-700">${(paid / 1000).toFixed(0)}k</p></div>
+              <div><p class="text-slate-400">Balance</p><p class="font-bold text-amber-700">${(due / 1000).toFixed(0)}k</p></div>
+            </div>
+
+            <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+              <div class="h-full bg-emerald-500 rounded-full transition-all" style="width:${pct}%"></div>
+            </div>
+
+            <div class="flex items-center justify-between pt-1">
+              <span class="text-[10px] text-slate-500">${lastPay ? `Last: ${lastPay.method} (${lastPay.date})` : 'No payments yet'}</span>
+              ${due > 0 ? `<button onclick="openPaymentModal('${ev.id}')" class="px-3 py-1.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-[11px] font-semibold active:scale-95 transition">+ Record Payment</button>` : `<span class="text-[11px] font-semibold text-emerald-600">Settled ✓</span>`}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Open payment modal
+    window.openPaymentModal = function(eventId) {
+      const ev = state.data.events.find(e => e.id === eventId);
+      if (!ev) return;
+      const due = Math.max(0, ev.packagePrice - getEventPaid(ev.id));
+      document.getElementById('payEventId').value = ev.id;
+      document.getElementById('payModalClient').textContent = `${ev.clientName} • ${ev.type}`;
+      document.getElementById('payModalDue').textContent = fmtPKR(due);
+      document.getElementById('payAmount').value = due;
+      document.getElementById('payDate').value = new Date().toISOString().split('T')[0];
+      openModal('paymentModal');
+    };
+
+    // =========================================================
+    // RENDER TAB 4: CREW DIRECTORY
+    // =========================================================
+    function renderCrewDirectory() {
+      const list = document.getElementById('crewDirectoryList');
+      const filtered = state.data.crew.filter(c => state.crewRoleFilter === 'All' || c.role === state.crewRoleFilter);
+
+      list.innerHTML = filtered.map(c => {
+        const bookings = state.data.events.filter(ev => (ev.crewIds || []).includes(c.id) && ev.status !== 'Completed').length;
+        const initials = c.name.split(' ').map(w => w[0]).join('').slice(0, 2);
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-full bg-brand-100 text-brand-700 font-bold text-xs flex items-center justify-center shrink-0">${initials}</div>
+              <div>
+                <h3 class="text-sm font-bold text-slate-900 leading-tight">${c.name}</h3>
+                <p class="text-[11px] text-slate-500">${c.role} • ${fmtPKR(c.rate)}/event</p>
+                <div class="flex items-center gap-2 mt-1">
+                  <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">${bookings} upcoming</span>
+                  <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded ${c.payoutStatus === 'Paid' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}">${c.payoutStatus}</span>
+                </div>
+              </div>
+            </div>
+            <a href="tel:${c.phone}" class="p-2.5 rounded-xl bg-emerald-50 text-emerald-700 hover:bg-emerald-100 active:scale-95 transition shrink-0" aria-label="Call ${c.name}">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 002.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 01-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 00-1.091-.852H4.5A2.25 2.25 0 002.25 4.5v2.25z"></path>
+              </svg>
+            </a>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================
+    // GOOGLE APPS SCRIPT API ADAPTER
+    // =========================================================
+    async function postToGAS(payload) {
+      if (!GAS_WEB_APP_URL) return { ok: true, demo: true };
+      try {
+        const res = await fetch(GAS_WEB_APP_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        return await res.json();
+      } catch (err) {
+        console.error('GAS POST Error:', err);
+        showToast('Network error syncing to Sheets; saved locally', true);
+        return { ok: false };
+      }
+    }
+
+    // =========================================================
+    // EVENT LISTENERS & NAVIGATION
+    // =========================================================
+    const TAB_TITLES = {
+      events: 'Events',
+      add: 'Add Booking',
+      ledger: 'Cash Flow Ledger',
+      crew: 'Crew Directory'
+    };
+
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const tab = btn.dataset.tab;
+        document.querySelectorAll('.tab-view').forEach(s => s.classList.remove('active'));
+        document.getElementById(`tab-${tab}`).classList.add('active');
+        document.getElementById('headerTitle').textContent = TAB_TITLES[tab];
+
+        document.querySelectorAll('.nav-btn').forEach(b => {
+          b.classList.remove('text-brand-600', 'font-semibold');
+          b.classList.add('text-slate-400', 'font-medium');
+        });
+        btn.classList.add('text-brand-600', 'font-semibold');
+        btn.classList.remove('text-slate-400', 'font-medium');
+
+        if (tab === 'events') renderEvents();
+        if (tab === 'add') renderCrewPicker();
+        if (tab === 'ledger') renderLedger();
+        if (tab === 'crew') renderCrewDirectory();
+      });
+    });
+
+    // Search & Filters
+    document.getElementById('eventSearch').addEventListener('input', (e) => {
+      state.eventSearch = e.target.value;
+      renderEvents();
+    });
+
+    document.querySelectorAll('.status-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        state.eventStatusFilter = chip.dataset.status;
+        document.querySelectorAll('.status-chip').forEach(c => {
+          c.className = 'status-chip px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-600 whitespace-nowrap';
+        });
+        chip.className = 'status-chip px-3 py-1.5 rounded-full text-xs font-semibold bg-brand-600 text-white whitespace-nowrap';
+        renderEvents();
+      });
+    });
+
+    document.querySelectorAll('.ledger-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        state.ledgerFilter = chip.dataset.filter;
+        document.querySelectorAll('.ledger-chip').forEach(c => {
+          c.className = 'ledger-chip px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-600 whitespace-nowrap';
+        });
+        chip.className = 'ledger-chip px-3 py-1.5 rounded-full text-xs font-semibold bg-brand-600 text-white whitespace-nowrap';
+        renderLedger();
+      });
+    });
+
+    document.querySelectorAll('.role-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        state.crewRoleFilter = chip.dataset.role;
+        document.querySelectorAll('.role-chip').forEach(c => {
+          c.className = 'role-chip px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-600 whitespace-nowrap';
+        });
+        chip.className = 'role-chip px-3 py-1.5 rounded-full text-xs font-semibold bg-brand-600 text-white whitespace-nowrap';
+        renderCrewDirectory();
+      });
+    });
+
+    // Real-time conflict check on date change
+    document.getElementById('bDate').addEventListener('change', renderCrewPicker);
+
+    // Submit New Booking
+    document.getElementById('bookingForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const newEvent = {
+        id: 'EV-' + Math.floor(200 + Math.random() * 800),
+        clientName: document.getElementById('bClientName').value.trim(),
+        phone: document.getElementById('bPhone').value.trim(),
+        type: document.getElementById('bType').value,
+        venue: document.getElementById('bVenue').value.trim(),
+        date: document.getElementById('bDate').value,
+        time: document.getElementById('bTime').value,
+        packagePrice: Number(document.getElementById('bPackage').value || 0),
+        advancePaid: Number(document.getElementById('bAdvance').value || 0),
+        method: document.getElementById('bMethod').value,
+        status: document.getElementById('bStatus').value,
+        notes: document.getElementById('bNotes').value.trim(),
+        crewIds: Array.from(state.selectedCrewIds)
+      };
+
+      state.data.events.push(newEvent);
+      if (newEvent.advancePaid > 0) {
+        state.data.ledger.push({
+          id: 'PAY-' + Date.now(),
+          eventId: newEvent.id,
+          date: new Date().toISOString().split('T')[0],
+          amount: newEvent.advancePaid,
+          method: newEvent.method,
+          note: 'Advance'
+        });
+      }
+      saveDemoData();
+      await postToGAS({ action: 'createEvent', event: newEvent });
+
+      e.target.reset();
+      state.selectedCrewIds.clear();
+      document.getElementById('bDate').value = new Date().toISOString().split('T')[0];
+      showToast('Event booking saved!');
+      document.querySelector('[data-tab="events"]').click();
+    });
+
+    // Submit Payment Installment
+    document.getElementById('paymentForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const payment = {
+        id: 'PAY-' + Date.now(),
+        eventId: document.getElementById('payEventId').value,
+        amount: Number(document.getElementById('payAmount').value || 0),
+        method: document.getElementById('payMethod').value,
+        date: document.getElementById('payDate').value || new Date().toISOString().split('T')[0],
+        note: 'Installment'
+      };
+      state.data.ledger.push(payment);
+      saveDemoData();
+      await postToGAS({ action: 'recordPayment', payment });
+      closeModal('paymentModal');
+      renderLedger();
+      showToast(`Recorded ${fmtPKR(payment.amount)}`);
+    });
+
+    // Settings Modal
+    document.getElementById('openSettingsBtn').addEventListener('click', () => {
+      document.getElementById('gasUrlInput').value = GAS_WEB_APP_URL;
+      openModal('settingsModal');
+    });
+
+    document.getElementById('saveGasUrlBtn').addEventListener('click', () => {
+      GAS_WEB_APP_URL = document.getElementById('gasUrlInput').value.trim();
+      localStorage.setItem('eventpro_gas_url', GAS_WEB_APP_URL);
+      updateModeUI();
+      closeModal('settingsModal');
+      showToast(GAS_WEB_APP_URL ? 'Connected to Apps Script URL' : 'Switched to Demo Mode');
+    });
+
+    document.getElementById('resetDemoBtn').addEventListener('click', () => {
+      localStorage.removeItem(STORAGE_KEY);
+      state.data = structuredClone(DEFAULT_DATA);
+      renderEvents();
+      renderLedger();
+      renderCrewDirectory();
+      closeModal('settingsModal');
+      showToast('Demo data reset');
+    });
+
+    // Copy Apps Script code using execCommand fallback
+    document.getElementById('copyGasCodeBtn').addEventListener('click', () => {
+      const code = document.getElementById('gasCodeBlock').innerText;
+      const ta = document.createElement('textarea');
+      ta.value = code;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Code.gs copied to clipboard');
+      } catch (e) {
+        showToast('Could not copy automatically', true);
+      }
+      document.body.removeChild(ta);
+    });
+
+    // Initialize App
+    window.addEventListener('load', () => {
+      document.getElementById('bDate').value = new Date().toISOString().split('T')[0];
+      updateModeUI();
+      renderEvents();
+      renderCrewPicker();
+      renderLedger();
+      renderCrewDirectory();
+    });
+  </script>
+</body>
+</html>
