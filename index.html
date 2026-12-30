@@ -114,6 +114,10 @@
     .status-Cancelled, .status-FALSE, .status-Absent { background: var(--danger-bg); color: var(--danger); border-color: #fecaca; }
 
     .meta { font-size: 13px; color: var(--muted); margin: 3px 0; }
+    .note-box {
+      margin-top: 8px; background: var(--warning-bg); border: 1px solid #fde68a;
+      border-radius: 8px; padding: 6px 10px; font-size: 12px; color: #78350f;
+    }
     .crew-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
     .tag {
       background: var(--primary-light); color: var(--primary);
@@ -294,6 +298,8 @@
           <select id="evPayMethod"><option>Cash</option><option>Bank Transfer</option><option>JazzCash</option><option>EasyPaisa</option></select>
         </div>
       </div>
+      <label>Special Event Note (visible to CEO & assigned Crew)</label>
+      <input id="evNotes" placeholder="e.g. Drone required, extra warm lights, bride entry 8:30 PM" />
       <label>Assign Crew & Set Per-Event Fee (conflicts highlighted)</label>
       <div id="crewPicker" class="crew-picker"></div>
       <div style="margin-top:14px;display:flex;gap:8px;">
@@ -458,10 +464,27 @@
   </div>
 </div>
 
+<!-- MODAL: EVENT CONVERSATION / CHAT -->
+<div id="modalChat" class="modal-bg">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="chatTitle">Event Chat</h2>
+      <button class="icon-btn" onclick="closeModal('modalChat')">✕</button>
+    </div>
+    <input type="hidden" id="chatEventId" />
+    <div id="chatNoteBox" class="note-box" style="margin-bottom:10px;display:none;"></div>
+    <div id="chatMessages" style="max-height:280px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;margin-bottom:12px;"></div>
+    <div style="display:flex;gap:8px;">
+      <input id="chatInput" placeholder="Write a message..." />
+      <button class="btn primary" onclick="sendEventMessage()">Send</button>
+    </div>
+  </div>
+</div>
+
 <div id="toast" class="toast"></div>
 
 <script>
-  const STORE_KEY = 'eventpro_v7_data';
+  const STORE_KEY = 'eventpro_v8_data';
   const URL_KEY = 'eventpro_gas_url';
   const SESSION_KEY = 'eventpro_session';
   let statusFilter = 'All';
@@ -470,7 +493,7 @@
 
   const DEFAULT_DATA = {
     events: [
-      { id: 'EVT-101', clientName: 'Dr. Salman Khurshid', phone: '0300-5551234', eventType: 'Barat / Wedding', venue: 'Serena Hotel, Islamabad', date: '2027-01-02', time: '18:00', packagePrice: 200000, status: 'Confirmed', crew: ['TM-1', 'TM-2'] }
+      { id: 'EVT-101', clientName: 'Dr. Salman Khurshid', phone: '0300-5551234', eventType: 'Barat / Wedding', venue: 'Serena Hotel, Islamabad', date: '2027-01-02', time: '18:00', packagePrice: 200000, status: 'Confirmed', notes: 'Bring extra drone batteries and warm lights.', crew: ['TM-1', 'TM-2'] }
     ],
     ledger: [
       { id: 'PAY-1', eventId: 'EVT-101', clientName: 'Dr. Salman Khurshid', date: '2026-12-30', amount: 15000, method: 'Cash', notes: 'Advance' }
@@ -484,6 +507,7 @@
       { eventId: 'EVT-101', memberId: 'TM-2', fee: 1500, date: '2027-01-02', attendance: 'Pending' }
     ],
     crewLedger: [],
+    messages: [],
     users: [
       { username: 'ceo', pin: '9999', role: 'CEO', memberId: '', name: 'CEO', active: 'TRUE' },
       { username: 'admin', pin: '1234', role: 'ADMIN', memberId: '', name: 'Event Organizer', active: 'TRUE' },
@@ -619,7 +643,8 @@
           return {
             id: evId, clientName: ev['Client Name'], phone: ev['Phone'], eventType: ev['Event Type'],
             venue: ev['Venue'], date: ev['Date'], time: ev['Time'] || '18:00',
-            packagePrice: Number(ev['Package Price'] || 0), status: ev['Status'] || 'Confirmed', crew: assignedIds
+            packagePrice: Number(ev['Package Price'] || 0), status: ev['Status'] || 'Confirmed',
+            notes: ev['Notes'] || '', crew: assignedIds
           };
         });
         db.ledger = (data.ledger || []).map(l => ({
@@ -632,6 +657,10 @@
         db.crewLedger = (data.crewLedger || []).map(cl => ({
           id: cl['Entry ID'], memberId: cl['Member ID'], memberName: cl['Member Name'],
           date: cl['Date'], type: cl['Type'], amount: Number(cl['Amount'] || 0), method: cl['Method'], notes: cl['Notes']
+        }));
+        db.messages = (data.messages || []).map(m => ({
+          id: m['Message ID'], eventId: m['Event ID'], senderUsername: m['Sender Username'],
+          senderName: m['Sender Name'], role: m['Role'], message: m['Message'], timestamp: m['Timestamp']
         }));
         if (currentUser.role === 'CEO' && Array.isArray(data.users)) {
           db.users = data.users.map(u => ({
@@ -676,7 +705,6 @@
     const m = db.crew.find(c => c.id === memberId || c.name === memberId);
     if (!ev || !m) { toast('Event or crew member not found'); return; }
 
-    // Ensure phone is treated as text (handles Google Sheets stripping leading 0)
     const rawPhone = String(m.phone || '').replace(/\D/g, '');
     if (!rawPhone || rawPhone.length < 10) {
       toast(`Invalid or missing phone for ${m.name}`);
@@ -691,7 +719,9 @@
     }
 
     const msg = encodeURIComponent(
-      `Reminder: ${ev.eventType} - ${ev.clientName}\nDate: ${ev.date} (${ev.time || ''})\nVenue: ${ev.venue || 'TBA'}\nPlease confirm your availability.`
+      `Reminder: ${ev.eventType} - ${ev.clientName}\nDate: ${ev.date} (${ev.time || ''})\nVenue: ${ev.venue || 'TBA'}` +
+      (ev.notes ? `\nNote: ${ev.notes}` : '') +
+      `\nPlease confirm your availability.`
     );
     window.open(`https://wa.me/${cleanPhone}?text=${msg}`, '_blank');
   }
@@ -701,7 +731,6 @@
     const asn = db.assignments.find(a => a.eventId === evId && (a.memberId === memberId || a.memberId === crewName(memberId)));
     if (!ev || !asn) return;
 
-    // Block marking attendance before the event date and time
     const eventDateTime = new Date(`${ev.date}T${ev.time || '00:00'}:00`);
     const now = new Date();
     if (now < eventDateTime) {
@@ -740,6 +769,7 @@
       const soonTag = (ev.status !== 'Cancelled' && d >= 0 && d <= 3)
         ? `<span class="status-pill status-Tentative" style="margin-right:4px;">${d === 0 ? 'TODAY' : d === 1 ? 'Tomorrow' : 'In ' + d + 'd'}</span>`
         : '';
+      const msgCount = (db.messages || []).filter(m => String(m.eventId) === String(ev.id)).length;
       return `
       <div class="card">
         <div class="card-head">
@@ -748,6 +778,7 @@
         </div>
         <div class="meta">📍 ${ev.venue || '—'}</div>
         <div class="meta">🗓 ${ev.date || '—'} • ${ev.time || ''} ${ev.phone ? '· 📞 ' + ev.phone : ''}</div>
+        ${ev.notes ? `<div class="note-box"><strong>Special Note:</strong> ${ev.notes}</div>` : ''}
         <div class="crew-tags">
           ${(ev.crew || []).map(id => {
             const asn = db.assignments.find(a => a.eventId === ev.id && (a.memberId === id || a.memberId === crewName(id)));
@@ -767,6 +798,7 @@
         <div class="card-foot">
           <div class="price">${fmt(ev.packagePrice)}</div>
           <div class="btn-row">
+            <button class="btn" onclick="openChatModal('${ev.id}')">💬 Chat${msgCount ? ` (${msgCount})` : ''}</button>
             <button class="btn" onclick="editEvent('${ev.id}')">✏️ Edit</button>
             ${ev.status !== 'Cancelled' ? `<button class="btn danger" onclick="cancelEvent('${ev.id}')">Cancel</button>` : ''}
           </div>
@@ -812,7 +844,7 @@
     document.getElementById('saveEventBtn').textContent = 'Save Booking';
     document.getElementById('cancelEditBtn').style.display = 'none';
     document.getElementById('advanceFields').style.display = 'grid';
-    ['evClient','evPhone','evType','evVenue','evDate','evPrice','evAdvance'].forEach(id => document.getElementById(id).value = '');
+    ['evClient','evPhone','evType','evVenue','evDate','evPrice','evAdvance','evNotes'].forEach(id => document.getElementById(id).value = '');
     document.getElementById('evTime').value = '18:00'; document.getElementById('evStatus').value = 'Confirmed';
     renderCrewPicker([]);
   }
@@ -832,6 +864,7 @@
     document.getElementById('evTime').value = ev.time || '18:00';
     document.getElementById('evPrice').value = ev.packagePrice || 0;
     document.getElementById('evStatus').value = ev.status || 'Confirmed';
+    document.getElementById('evNotes').value = ev.notes || '';
     switchTab('add'); renderCrewPicker(ev.crew || []);
   }
 
@@ -855,7 +888,8 @@
       venue: document.getElementById('evVenue').value.trim(), date,
       time: document.getElementById('evTime').value,
       packagePrice: Number(document.getElementById('evPrice').value || 0),
-      status: document.getElementById('evStatus').value
+      status: document.getElementById('evStatus').value,
+      notes: document.getElementById('evNotes').value.trim()
     };
     if (editingId) {
       const idx = db.events.findIndex(e => e.id === editingId);
@@ -1076,7 +1110,58 @@
     renderUsers(); toast('User deleted');
   }
 
-  // --- CREW ONLY VIEWS (Hides Client Price; Applies Charge Only When Attended) ---
+  // --- EVENT CHAT / CONVERSATION ---
+  function openChatModal(evId) {
+    const ev = db.events.find(e => e.id === evId);
+    if (!ev) return;
+    document.getElementById('chatEventId').value = evId;
+    document.getElementById('chatTitle').textContent = `Chat: ${ev.clientName}`;
+    const noteBox = document.getElementById('chatNoteBox');
+    if (ev.notes) {
+      noteBox.style.display = 'block';
+      noteBox.innerHTML = `<strong>Special Note:</strong> ${ev.notes}`;
+    } else {
+      noteBox.style.display = 'none';
+    }
+    renderChatMessages(evId);
+    document.getElementById('modalChat').classList.add('open');
+  }
+
+  function renderChatMessages(evId) {
+    const msgs = (db.messages || []).filter(m => String(m.eventId) === String(evId));
+    document.getElementById('chatMessages').innerHTML = msgs.map(m => {
+      const isMe = currentUser && m.senderUsername === currentUser.username;
+      return `
+        <div style="align-self:${isMe ? 'flex-end' : 'flex-start'};max-width:85%;background:${isMe ? 'var(--primary-light)' : '#f1f5f9'};border-radius:12px;padding:8px 12px;font-size:13px;">
+          <div style="font-size:11px;font-weight:700;color:var(--muted);margin-bottom:2px;">${m.senderName} (${m.role}) · ${m.timestamp || ''}</div>
+          <div>${m.message}</div>
+        </div>`;
+    }).join('') || '<div class="meta" style="text-align:center;">No messages yet. Start the conversation!</div>';
+  }
+
+  async function sendEventMessage() {
+    const evId = document.getElementById('chatEventId').value;
+    const txt = document.getElementById('chatInput').value.trim();
+    if (!txt) return;
+    const msgObj = {
+      id: 'MSG-' + Date.now().toString().slice(-6),
+      eventId: evId,
+      senderUsername: currentUser.username,
+      senderName: currentUser.name || currentUser.username,
+      role: currentUser.role,
+      message: txt,
+      timestamp: new Date().toISOString().slice(0, 16).replace('T', ' ')
+    };
+    db.messages = db.messages || [];
+    db.messages.push(msgObj);
+    saveLocal();
+    document.getElementById('chatInput').value = '';
+    renderChatMessages(evId);
+    if (currentUser.role === 'CREW') renderMyEvents(); else renderEvents();
+    await postToGAS({ action: 'addMessage', ...msgObj });
+  }
+
+  // --- CREW ONLY VIEWS ---
   function renderMyEvents() {
     const mid = currentUser.memberId;
     const myEvs = db.events
@@ -1104,6 +1189,7 @@
       const asn = db.assignments.find(a => a.eventId === ev.id && a.memberId === mid);
       const att = asn ? (asn.attendance || 'Pending') : 'Pending';
       const myFee = asn ? Number(asn.fee || 0) : 0;
+      const msgCount = (db.messages || []).filter(m => String(m.eventId) === String(ev.id)).length;
       const feeLine = att === 'Attended'
         ? `<div style="margin-top:8px;font-size:13px;font-weight:700;color:var(--success);">My Charge Applied: ${fmt(myFee)}</div>`
         : `<div style="margin-top:8px;font-size:12px;color:var(--muted);">Attendance: <strong>${att}</strong> · Assigned Rate: ${fmt(myFee)} (applied after attendance)</div>`;
@@ -1116,7 +1202,11 @@
           </div>
           <div class="meta">📍 ${ev.venue || '—'}</div>
           <div class="meta">🗓 ${ev.date || '—'} • ${ev.time || ''}</div>
+          ${ev.notes ? `<div class="note-box"><strong>Special Note:</strong> ${ev.notes}</div>` : ''}
           ${feeLine}
+          <div class="card-foot" style="justify-content:flex-end;">
+            <button class="btn primary" onclick="openChatModal('${ev.id}')">💬 Chat with CEO${msgCount ? ` (${msgCount})` : ''}</button>
+          </div>
         </div>
       `;
     }).join('');
