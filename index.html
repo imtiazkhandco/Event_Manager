@@ -461,7 +461,7 @@
 <div id="toast" class="toast"></div>
 
 <script>
-  const STORE_KEY = 'eventpro_v6_data';
+  const STORE_KEY = 'eventpro_v7_data';
   const URL_KEY = 'eventpro_gas_url';
   const SESSION_KEY = 'eventpro_session';
   let statusFilter = 'All';
@@ -627,7 +627,7 @@
           date: l['Date'], amount: Number(l['Amount'] || 0), method: l['Method'], notes: l['Notes']
         }));
         db.crew = (data.crew || []).map(c => ({
-          id: c['Member ID'], name: c['Name'], role: c['Role'], phone: c['Phone'], rate: Number(c['Default Rate'] || 0), email: c['Email'] || ''
+          id: c['Member ID'], name: c['Name'], role: c['Role'], phone: String(c['Phone'] || ''), rate: Number(c['Default Rate'] || 0), email: c['Email'] || ''
         }));
         db.crewLedger = (data.crewLedger || []).map(cl => ({
           id: cl['Entry ID'], memberId: cl['Member ID'], memberName: cl['Member Name'],
@@ -674,8 +674,22 @@
   function sendCrewWhatsApp(evId, memberId) {
     const ev = db.events.find(e => e.id === evId);
     const m = db.crew.find(c => c.id === memberId || c.name === memberId);
-    if (!ev || !m || !m.phone) { toast('Crew phone number missing'); return; }
-    const cleanPhone = m.phone.replace(/\D/g, '').replace(/^0/, '92');
+    if (!ev || !m) { toast('Event or crew member not found'); return; }
+
+    // Ensure phone is treated as text (handles Google Sheets stripping leading 0)
+    const rawPhone = String(m.phone || '').replace(/\D/g, '');
+    if (!rawPhone || rawPhone.length < 10) {
+      toast(`Invalid or missing phone for ${m.name}`);
+      return;
+    }
+
+    let cleanPhone = rawPhone;
+    if (cleanPhone.startsWith('0')) {
+      cleanPhone = '92' + cleanPhone.slice(1);
+    } else if (!cleanPhone.startsWith('92') && cleanPhone.length === 10) {
+      cleanPhone = '92' + cleanPhone;
+    }
+
     const msg = encodeURIComponent(
       `Reminder: ${ev.eventType} - ${ev.clientName}\nDate: ${ev.date} (${ev.time || ''})\nVenue: ${ev.venue || 'TBA'}\nPlease confirm your availability.`
     );
@@ -683,8 +697,18 @@
   }
 
   async function toggleAttendance(evId, memberId) {
+    const ev = db.events.find(e => e.id === evId);
     const asn = db.assignments.find(a => a.eventId === evId && (a.memberId === memberId || a.memberId === crewName(memberId)));
-    if (!asn) return;
+    if (!ev || !asn) return;
+
+    // Block marking attendance before the event date and time
+    const eventDateTime = new Date(`${ev.date}T${ev.time || '00:00'}:00`);
+    const now = new Date();
+    if (now < eventDateTime) {
+      toast(`Too early! Event starts on ${ev.date} at ${ev.time || '00:00'}`);
+      return;
+    }
+
     const order = ['Pending', 'Attended', 'Absent'];
     const next = order[(order.indexOf(asn.attendance || 'Pending') + 1) % order.length];
     asn.attendance = next;
