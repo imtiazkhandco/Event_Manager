@@ -464,18 +464,18 @@
   </div>
 </div>
 
-<!-- MODAL: EVENT CONVERSATION / CHAT -->
+<!-- MODAL: CREW / OPERATOR CONVERSATION -->
 <div id="modalChat" class="modal-bg">
   <div class="modal">
     <div class="modal-head">
-      <h2 id="chatTitle">Event Chat</h2>
+      <h2 id="chatTitle">Crew Chat</h2>
       <button class="icon-btn" onclick="closeModal('modalChat')">✕</button>
     </div>
     <input type="hidden" id="chatEventId" />
     <div id="chatNoteBox" class="note-box" style="margin-bottom:10px;display:none;"></div>
     <div id="chatMessages" style="max-height:280px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;margin-bottom:12px;"></div>
     <div style="display:flex;gap:8px;">
-      <input id="chatInput" placeholder="Write a message..." />
+      <input id="chatInput" placeholder="Message crew/CEO..." />
       <button class="btn primary" onclick="sendEventMessage()">Send</button>
     </div>
   </div>
@@ -484,7 +484,7 @@
 <div id="toast" class="toast"></div>
 
 <script>
-  const STORE_KEY = 'eventpro_v8_data';
+  const STORE_KEY = 'eventpro_v9_data';
   const URL_KEY = 'eventpro_gas_url';
   const SESSION_KEY = 'eventpro_session';
   let statusFilter = 'All';
@@ -670,6 +670,8 @@
         }
         saveLocal();
         renderAll();
+        const chatOpen = document.getElementById('modalChat').classList.contains('open');
+        if (chatOpen) renderChatMessages(document.getElementById('chatEventId').value);
         if (showMsg) toast('Synced with Google Sheets');
       }
     } catch (e) {
@@ -798,7 +800,7 @@
         <div class="card-foot">
           <div class="price">${fmt(ev.packagePrice)}</div>
           <div class="btn-row">
-            <button class="btn" onclick="openChatModal('${ev.id}')">💬 Chat${msgCount ? ` (${msgCount})` : ''}</button>
+            <button class="btn" onclick="openChatModal('${ev.id}')">💬 Crew Chat${msgCount ? ` (${msgCount})` : ''}</button>
             <button class="btn" onclick="editEvent('${ev.id}')">✏️ Edit</button>
             ${ev.status !== 'Cancelled' ? `<button class="btn danger" onclick="cancelEvent('${ev.id}')">Cancel</button>` : ''}
           </div>
@@ -1110,12 +1112,13 @@
     renderUsers(); toast('User deleted');
   }
 
-  // --- EVENT CHAT / CONVERSATION ---
+  // --- CREW / OPERATOR CHAT ---
   function openChatModal(evId) {
     const ev = db.events.find(e => e.id === evId);
     if (!ev) return;
+    const crewNames = (ev.crew || []).map(id => crewName(id)).join(', ') || 'No Crew';
     document.getElementById('chatEventId').value = evId;
-    document.getElementById('chatTitle').textContent = `Chat: ${ev.clientName}`;
+    document.getElementById('chatTitle').textContent = `Crew Chat: ${crewNames} (${ev.clientName})`;
     const noteBox = document.getElementById('chatNoteBox');
     if (ev.notes) {
       noteBox.style.display = 'block';
@@ -1125,6 +1128,7 @@
     }
     renderChatMessages(evId);
     document.getElementById('modalChat').classList.add('open');
+    if (gasUrl) syncFromGAS(false); // Auto-fetch latest operator messages on open
   }
 
   function renderChatMessages(evId) {
