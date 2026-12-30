@@ -152,13 +152,19 @@
       border: 1px solid var(--border); font-size: 14px; background: #fff; outline: none;
     }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .crew-picker { display: grid; gap: 6px; margin-top: 6px; }
+    .crew-picker { display: grid; gap: 8px; margin-top: 6px; }
     .crew-opt {
-      display: flex; flex-direction: column; align-items: stretch; gap: 6px;
-      padding: 8px 10px; border: 1px solid var(--border); border-radius: 10px; font-size: 13px;
+      display: flex; flex-direction: column; align-items: stretch; gap: 8px;
+      padding: 10px 12px; border: 1px solid var(--border); border-radius: 12px; font-size: 13px; background: #f8fafc;
     }
     .crew-opt.conflict { border-color: #fca5a5; background: var(--danger-bg); }
-    .crew-opt input[type="checkbox"] { width: auto; margin-right: 8px; }
+    .crew-opt input[type="checkbox"] { width: auto; margin-right: 8px; transform: scale(1.1); }
+    .crew-fee-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-left: 26px;
+    }
+    .crew-fee-row input {
+      width: 130px; padding: 6px 10px; font-size: 13px; font-weight: 700;
+    }
 
     /* Bottom Nav */
     nav.bottom-nav {
@@ -455,7 +461,7 @@
 <div id="toast" class="toast"></div>
 
 <script>
-  const STORE_KEY = 'eventpro_v5_data';
+  const STORE_KEY = 'eventpro_v6_data';
   const URL_KEY = 'eventpro_gas_url';
   const SESSION_KEY = 'eventpro_session';
   let statusFilter = 'All';
@@ -464,28 +470,24 @@
 
   const DEFAULT_DATA = {
     events: [
-      { id: 'EVT-101', clientName: 'Dr. Salman Khurshid', phone: '0300-5551234', eventType: 'Barat / Wedding', venue: 'Serena Hotel, Islamabad', date: '2027-01-01', time: '19:00', packagePrice: 240000, status: 'Confirmed', crew: ['TM-1', 'TM-2'] },
-      { id: 'EVT-102', clientName: 'Kamran Siddiqui', phone: '0321-4449876', eventType: 'Walima', venue: 'Islamabad Club', date: '2026-12-22', time: '18:30', packagePrice: 175000, status: 'Completed', crew: ['TM-1'] }
+      { id: 'EVT-101', clientName: 'Dr. Salman Khurshid', phone: '0300-5551234', eventType: 'Barat / Wedding', venue: 'Serena Hotel, Islamabad', date: '2027-01-02', time: '18:00', packagePrice: 200000, status: 'Confirmed', crew: ['TM-1', 'TM-2'] }
     ],
     ledger: [
-      { id: 'PAY-1', eventId: 'EVT-101', clientName: 'Dr. Salman Khurshid', date: '2026-12-10', amount: 100000, method: 'Bank Transfer', notes: 'Advance' }
+      { id: 'PAY-1', eventId: 'EVT-101', clientName: 'Dr. Salman Khurshid', date: '2026-12-30', amount: 15000, method: 'Cash', notes: 'Advance' }
     ],
     crew: [
-      { id: 'TM-1', name: 'Hamza', role: 'Lead Photographer', phone: '0301-1112233', rate: 18000, email: '' },
-      { id: 'TM-2', name: 'Bilal', role: 'Videographer', phone: '0302-2223344', rate: 15000, email: '' }
+      { id: 'TM-1', name: 'bilal', role: 'photographer', phone: '0301-1112233', rate: 5000, email: '' },
+      { id: 'TM-2', name: 'ali', role: 'photographer', phone: '0302-2223344', rate: 1500, email: '' }
     ],
     assignments: [
-      { eventId: 'EVT-101', memberId: 'TM-1', fee: 18000, date: '2027-01-01', attendance: 'Pending' },
-      { eventId: 'EVT-101', memberId: 'TM-2', fee: 15000, date: '2027-01-01', attendance: 'Pending' },
-      { eventId: 'EVT-102', memberId: 'TM-1', fee: 18000, date: '2026-12-22', attendance: 'Attended' }
+      { eventId: 'EVT-101', memberId: 'TM-1', fee: 5000, date: '2027-01-02', attendance: 'Pending' },
+      { eventId: 'EVT-101', memberId: 'TM-2', fee: 1500, date: '2027-01-02', attendance: 'Pending' }
     ],
-    crewLedger: [
-      { id: 'CL-1', memberId: 'TM-1', memberName: 'Hamza', date: '2026-12-20', type: 'Given', amount: 10000, method: 'Cash', notes: 'Advance' }
-    ],
+    crewLedger: [],
     users: [
       { username: 'ceo', pin: '9999', role: 'CEO', memberId: '', name: 'CEO', active: 'TRUE' },
       { username: 'admin', pin: '1234', role: 'ADMIN', memberId: '', name: 'Event Organizer', active: 'TRUE' },
-      { username: 'hamza', pin: '1111', role: 'CREW', memberId: 'TM-1', name: 'Hamza', active: 'TRUE' }
+      { username: 'bilal', pin: '1111', role: 'CREW', memberId: 'TM-1', name: 'bilal', active: 'TRUE' }
     ]
   };
 
@@ -681,15 +683,29 @@
   }
 
   async function toggleAttendance(evId, memberId) {
-    const asn = db.assignments.find(a => a.eventId === evId && a.memberId === memberId);
+    const asn = db.assignments.find(a => a.eventId === evId && (a.memberId === memberId || a.memberId === crewName(memberId)));
     if (!asn) return;
     const order = ['Pending', 'Attended', 'Absent'];
     const next = order[(order.indexOf(asn.attendance || 'Pending') + 1) % order.length];
     asn.attendance = next;
     saveLocal();
-    await postToGAS({ action: 'updateAttendance', eventId: evId, memberId: memberId, attendance: next, fee: asn.fee });
+    await postToGAS({ action: 'updateAttendance', eventId: evId, memberId: asn.memberId, attendance: next, fee: asn.fee });
     renderEvents();
     toast(`${crewName(memberId)}: ${next}`);
+  }
+
+  async function editCrewFee(evId, memberId) {
+    const asn = db.assignments.find(a => a.eventId === evId && (a.memberId === memberId || a.memberId === crewName(memberId)));
+    if (!asn) return;
+    const input = prompt(`Set fee (PKR) for ${crewName(memberId)} on this event:`, asn.fee || 0);
+    if (input === null) return;
+    const newFee = Number(input);
+    if (isNaN(newFee) || newFee < 0) { toast('Enter a valid amount'); return; }
+    asn.fee = newFee;
+    saveLocal();
+    await postToGAS({ action: 'updateAttendance', eventId: evId, memberId: asn.memberId, fee: newFee, attendance: asn.attendance || 'Pending' });
+    renderEvents();
+    toast(`${crewName(memberId)} fee updated to ${fmt(newFee)}`);
   }
 
   function renderEvents() {
@@ -714,7 +730,9 @@
             const att = asn ? (asn.attendance || 'Pending') : 'Pending';
             const attColor = att === 'Attended' ? 'var(--success)' : att === 'Absent' ? 'var(--danger)' : 'var(--muted)';
             const feeTxt = asn ? fmt(asn.fee) : '';
-            return `<span class="tag">${crewName(id)} (${feeTxt})
+            return `<span class="tag">${crewName(id)}
+              <button style="border:none;background:none;padding:0 2px;cursor:pointer;font-size:11px;font-weight:700;color:var(--primary);"
+                title="Edit rate for this event" onclick="editCrewFee('${ev.id}','${id}')">(${feeTxt} ✏️)</button>
               <button style="border:none;background:none;padding:0 2px;cursor:pointer;font-size:11px;font-weight:700;color:${attColor};"
                 title="Click to change attendance" onclick="toggleAttendance('${ev.id}','${id}')">[${att}]</button>
               <button style="border:none;background:none;padding:0;cursor:pointer;font-size:12px;"
@@ -748,7 +766,7 @@
       return `
         <div class="crew-opt ${isBusy ? 'conflict' : ''}">
           <div style="display:flex;align-items:center;justify-content:space-between;">
-            <label style="display:flex;align-items:center;margin:0;cursor:pointer;">
+            <label style="display:flex;align-items:center;margin:0;cursor:pointer;color:var(--text);">
               <input type="checkbox" class="crew-chk" value="${m.id}" data-att="${attVal}" ${isChecked ? 'checked' : ''} />
               <span><strong>${m.name}</strong> · ${m.role}</span>
             </label>
@@ -756,9 +774,9 @@
               ${isBusy ? 'BOOKED' : 'Default: ' + fmt(m.rate)}
             </span>
           </div>
-          <div style="display:flex;align-items:center;gap:8px;padding-left:24px;">
-            <span style="font-size:11px;color:var(--muted);">Event Fee (PKR):</span>
-            <input type="number" class="crew-fee-input" data-mid="${m.id}" value="${feeVal}" style="width:120px;padding:4px 8px;font-size:12px;" />
+          <div class="crew-fee-row">
+            <span style="font-size:12px;color:var(--muted);font-weight:600;">Event Fee (PKR):</span>
+            <input type="number" class="crew-fee-input" data-mid="${m.id}" value="${feeVal}" placeholder="Custom rate" />
           </div>
         </div>`;
     }).join('') || '<div class="meta">Add crew members first.</div>';
@@ -1064,7 +1082,7 @@
       const myFee = asn ? Number(asn.fee || 0) : 0;
       const feeLine = att === 'Attended'
         ? `<div style="margin-top:8px;font-size:13px;font-weight:700;color:var(--success);">My Charge Applied: ${fmt(myFee)}</div>`
-        : `<div style="margin-top:8px;font-size:12px;color:var(--muted);">Attendance: <strong>${att}</strong> · Rate: ${fmt(myFee)} (applied after attendance)</div>`;
+        : `<div style="margin-top:8px;font-size:12px;color:var(--muted);">Attendance: <strong>${att}</strong> · Assigned Rate: ${fmt(myFee)} (applied after attendance)</div>`;
 
       return `
         <div class="card">
