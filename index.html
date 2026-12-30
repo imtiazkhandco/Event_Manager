@@ -2,1068 +2,935 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <!-- iOS & Mobile Viewport with safe-area support -->
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="EventPro" />
-  <meta name="theme-color" content="#4f46e5" />
-
-  <!-- Inline SVG App Icon for iOS Home Screen & Favicon -->
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='28' fill='%234f46e5'/%3E%3Cpath d='M36 42h48a8 8 0 0 1 8 8v34a8 8 0 0 1-8 8H36a8 8 0 0 1-8-8V50a8 8 0 0 1 8-8z' fill='none' stroke='%23fff' stroke-width='7'/%3E%3Cpath d='M44 30v16M76 30v16M28 60h64' stroke='%23fff' stroke-width='7' stroke-linecap='round'/%3E%3Ccircle cx='60' cy='76' r='6' fill='%23a5b4fc'/%3E%3C/svg%3E" />
-  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='28' fill='%234f46e5'/%3E%3Cpath d='M36 42h48a8 8 0 0 1 8 8v34a8 8 0 0 1-8 8H36a8 8 0 0 1-8-8V50a8 8 0 0 1 8-8z' fill='none' stroke='%23fff' stroke-width='7'/%3E%3Cpath d='M44 30v16M76 30v16M28 60h64' stroke='%23fff' stroke-width='7' stroke-linecap='round'/%3E%3Ccircle cx='60' cy='76' r='6' fill='%23a5b4fc'/%3E%3C/svg%3E" />
-
   <title>EventPro — Event & Crew Manager</title>
-
-  <!-- Google Font: Inter -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: { sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'] },
-          colors: {
-            brand: { 50: '#eef2ff', 100: '#e0e7ff', 500: '#6366f1', 600: '#4f46e5', 700: '#4338ca' }
-          }
-        }
-      }
-    };
-  </script>
-
   <style>
-    /* Base iOS-friendly mobile feel */
-    * { -webkit-tap-highlight-color: transparent; }
-    html, body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: #f1f5f9;
-      overscroll-behavior-y: none;
+    :root {
+      --primary: #4f46e5;
+      --primary-light: #eef2ff;
+      --success: #059669;
+      --success-bg: #ecfdf5;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --warning: #d97706;
+      --warning-bg: #fffbeb;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --radius: 16px;
     }
-
-    /* Safe area padding for iPhone notch & home indicator */
-    .safe-top { padding-top: max(env(safe-area-inset-top), 0.75rem); }
-    .safe-bottom { padding-bottom: max(env(safe-area-inset-bottom), 0.65rem); }
-
-    /* Smooth tab view transition */
-    .tab-view { display: none; animation: fadeIn 0.22s ease-out; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: calc(78px + env(safe-area-inset-bottom));
+    }
+    header {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(255,255,255,0.94);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-icon {
+      width: 38px; height: 38px; border-radius: 12px;
+      background: var(--primary); color: #fff;
+      display: grid; place-items: center; font-size: 18px;
+    }
+    .brand h1 { margin: 0; font-size: 17px; font-weight: 700; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 11px; font-weight: 600; padding: 2px 8px;
+      border-radius: 99px; margin-top: 2px;
+    }
+    .badge.live { background: var(--success-bg); color: var(--success); }
+    .badge.demo { background: var(--warning-bg); color: var(--warning); }
+    .icon-btn {
+      width: 38px; height: 38px; border-radius: 10px;
+      border: 1px solid var(--border); background: #fff;
+      display: grid; place-items: center; cursor: pointer; font-size: 17px;
+    }
+    main { max-width: 600px; margin: 0 auto; padding: 14px 14px 24px; }
+    .tab-view { display: none; }
     .tab-view.active { display: block; }
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
+
+    /* Search & Chips */
+    .search-box {
+      width: 100%; padding: 11px 14px; border-radius: 12px;
+      border: 1px solid var(--border); background: #fff;
+      font-size: 14px; margin-bottom: 10px; outline: none;
     }
+    .chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 6px; }
+    .chip {
+      padding: 6px 14px; border-radius: 99px; font-size: 13px; font-weight: 600;
+      border: 1px solid var(--border); background: #fff; color: var(--muted);
+      white-space: nowrap; cursor: pointer;
+    }
+    .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
-    /* Slide-up modal sheet */
-    .sheet-backdrop { opacity: 0; pointer-events: none; transition: opacity 0.2s ease; }
-    .sheet-backdrop.open { opacity: 1; pointer-events: auto; }
-    .sheet-panel { transform: translateY(100%); transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
-    .sheet-backdrop.open .sheet-panel { transform: translateY(0); }
+    /* Cards */
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 14px; margin-bottom: 12px;
+      box-shadow: 0 1px 2px rgba(15,23,42,0.04);
+    }
+    .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .card-title { font-size: 16px; font-weight: 700; margin: 0; }
+    .card-sub { font-size: 13px; color: var(--primary); font-weight: 600; margin: 2px 0 8px; }
+    .status-pill {
+      font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 99px;
+      border: 1px solid transparent; white-space: nowrap;
+    }
+    .status-Confirmed { background: var(--success-bg); color: var(--success); border-color: #a7f3d0; }
+    .status-Tentative { background: var(--warning-bg); color: var(--warning); border-color: #fde68a; }
+    .status-Completed { background: #f1f5f9; color: #475569; border-color: #cbd5e1; }
+    .status-Cancelled { background: var(--danger-bg); color: var(--danger); border-color: #fecaca; }
 
-    /* Custom subtle scrollbar */
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .meta { font-size: 13px; color: var(--muted); margin: 3px 0; }
+    .crew-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .tag {
+      background: var(--primary-light); color: var(--primary);
+      font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 8px;
+    }
+    .card-foot {
+      display: flex; justify-content: space-between; align-items: center;
+      border-top: 1px solid var(--border); margin-top: 12px; padding-top: 10px; gap: 8px; flex-wrap: wrap;
+    }
+    .price { font-size: 15px; font-weight: 800; color: var(--text); }
+    .btn-row { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    /* Buttons */
+    .btn {
+      padding: 8px 12px; border-radius: 10px; border: 1px solid var(--border);
+      background: #fff; color: var(--text); font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .btn.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn.success { background: var(--success); color: #fff; border-color: var(--success); }
+    .btn.danger { background: var(--danger-bg); color: var(--danger); border-color: #fecaca; }
+    .btn.full { width: 100%; padding: 12px; font-size: 14px; }
+
+    /* KPI Grid */
+    .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+    .kpi {
+      background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 12px;
+    }
+    .kpi-label { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .kpi-val { font-size: 18px; font-weight: 800; margin-top: 4px; }
+    .progress { height: 7px; background: #e2e8f0; border-radius: 99px; overflow: hidden; margin: 8px 0; }
+    .progress > div { height: 100%; background: var(--success); }
+
+    /* Forms */
+    label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin: 10px 0 4px; }
+    input, select, textarea {
+      width: 100%; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid var(--border); font-size: 14px; background: #fff; outline: none;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .crew-picker { display: grid; gap: 6px; margin-top: 6px; }
+    .crew-opt {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 8px 10px; border: 1px solid var(--border); border-radius: 10px; font-size: 13px;
+    }
+    .crew-opt.conflict { border-color: #fca5a5; background: var(--danger-bg); }
+    .crew-opt input { width: auto; margin-right: 8px; }
+
+    /* Bottom Nav */
+    nav.bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
+      background: #fff; border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      padding: 6px 0 calc(6px + env(safe-area-inset-bottom));
+    }
+    .nav-btn {
+      border: none; background: none; display: flex; flex-direction: column;
+      align-items: center; gap: 2px; font-size: 11px; font-weight: 600;
+      color: var(--muted); cursor: pointer; padding: 4px 0;
+    }
+    .nav-btn.active { color: var(--primary); }
+    .nav-btn span.ico { font-size: 20px; }
+
+    /* Modal */
+    .modal-bg {
+      position: fixed; inset: 0; z-index: 50; background: rgba(15,23,42,0.45);
+      display: none; align-items: flex-end; justify-content: center;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto;
+      background: #fff; border-radius: 20px 20px 0 0; padding: 18px 16px calc(22px + env(safe-area-inset-bottom));
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .modal-head h2 { margin: 0; font-size: 17px; }
+    .toast {
+      position: fixed; top: 16px; left: 50%; transform: translateX(-50%);
+      background: #0f172a; color: #fff; padding: 10px 16px; border-radius: 99px;
+      font-size: 13px; font-weight: 600; z-index: 100; display: none;
+    }
+    .tx-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px;
+    }
+    .tx-given { color: var(--danger); font-weight: 700; }
+    .tx-recv { color: var(--success); font-weight: 700; }
   </style>
 </head>
-<body class="text-slate-800 antialiased flex justify-center min-h-screen">
+<body>
 
-  <!-- Mobile App Shell (Centered phone-width on desktop, full viewport on mobile) -->
-  <div class="w-full max-w-md bg-slate-50 min-h-screen flex flex-col relative shadow-2xl sm:border-x sm:border-slate-200">
-
-    <!-- Top App Header -->
-    <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200/80 px-4 pb-3 safe-top">
-      <div class="flex items-center justify-between">
-        <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-xl bg-brand-600 flex items-center justify-center shadow-sm shadow-brand-500/30">
-            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <rect x="3" y="5" width="18" height="16" rx="3"></rect>
-              <path d="M8 3v4M16 3v4M3 10h18" stroke-linecap="round"></path>
-            </svg>
-          </div>
-          <div>
-            <h1 id="headerTitle" class="text-base font-bold text-slate-900 leading-tight">Events</h1>
-            <div class="flex items-center gap-1.5">
-              <span id="modeBadge" class="inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wide px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-700">
-                <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> Demo Mode
-              </span>
-              <span id="headerSubtitle" class="text-[11px] text-slate-500">LocalStorage</span>
-            </div>
-          </div>
-        </div>
-
-        <button id="openSettingsBtn" aria-label="Settings & Apps Script Guide" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 transition text-slate-600">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
-            <circle cx="12" cy="12" r="3"></circle>
-          </svg>
-        </button>
-      </div>
-    </header>
-
-    <!-- Main Scrollable Content -->
-    <main class="flex-1 overflow-y-auto px-4 pt-4 pb-28">
-
-      <!-- Toast Notification -->
-      <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 hidden bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2 max-w-[90%]">
-        <span id="toastIcon">✓</span>
-        <span id="toastMsg">Saved successfully</span>
-      </div>
-
-      <!-- ========================================================= -->
-      <!-- TAB 1: EVENTS                                             -->
-      <!-- ========================================================= -->
-      <section id="tab-events" class="tab-view active space-y-4">
-        <!-- Search & Status Filter -->
-        <div class="space-y-2.5">
-          <div class="relative">
-            <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3" stroke-linecap="round"></path>
-            </svg>
-            <input id="eventSearch" type="text" placeholder="Search client, venue, event type..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500" />
-          </div>
-          <div id="eventStatusFilters" class="flex gap-2 overflow-x-auto no-scrollbar pb-0.5">
-            <button data-status="All" class="status-chip px-3 py-1.5 rounded-full text-xs font-semibold bg-brand-600 text-white whitespace-nowrap">All</button>
-            <button data-status="Confirmed" class="status-chip px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-600 whitespace-nowrap">Confirmed</button>
-            <button data-status="Tentative" class="status-chip px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-600 whitespace-nowrap">Tentative</button>
-            <button data-status="Completed" class="status-chip px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-600 whitespace-nowrap">Completed</button>
-          </div>
-        </div>
-
-        <!-- Upcoming Events Container -->
-        <div id="eventsList" class="space-y-3"></div>
-      </section>
-
-      <!-- ========================================================= -->
-      <!-- TAB 2: ADD BOOKING (WITH CREW CONFLICT DETECTION)         -->
-      <!-- ========================================================= -->
-      <section id="tab-add" class="tab-view space-y-4">
-        <form id="bookingForm" class="bg-white rounded-2xl border border-slate-200 p-4 space-y-3.5 shadow-sm">
-          <h2 class="text-sm font-bold text-slate-900">New Event Booking</h2>
-
-          <div class="grid grid-cols-1 gap-3">
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Client Name *</label>
-              <input id="bClientName" required type="text" placeholder="e.g. Tariq Mehmood" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500" />
-            </div>
-
-            <div class="grid grid-cols-2 gap-3">
-              <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Phone *</label>
-                <input id="bPhone" required type="tel" placeholder="0300-1234567" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500" />
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Event Type *</label>
-                <select id="bType" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500">
-                  <option>Barat / Wedding</option>
-                  <option>Mehndi Night</option>
-                  <option>Walima</option>
-                  <option>Nikkah</option>
-                  <option>Corporate Event</option>
-                  <option>Bridal Shoot</option>
-                </select>
-              </div>
-            </div>
-
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Venue / Location *</label>
-              <input id="bVenue" required type="text" placeholder="e.g. Serena Hotel, Islamabad" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500" />
-            </div>
-
-            <div class="grid grid-cols-2 gap-3">
-              <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Event Date *</label>
-                <input id="bDate" required type="date" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500" />
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Start Time</label>
-                <input id="bTime" type="time" value="18:00" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500" />
-              </div>
-            </div>
-
-            <div class="grid grid-cols-2 gap-3">
-              <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Package Price (PKR) *</label>
-                <input id="bPackage" required type="number" min="0" placeholder="180000" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500" />
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Advance Paid (PKR)</label>
-                <input id="bAdvance" type="number" min="0" value="0" placeholder="50000" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500" />
-              </div>
-            </div>
-
-            <div class="grid grid-cols-2 gap-3">
-              <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Payment Method</label>
-                <select id="bMethod" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500">
-                  <option>Bank Transfer</option>
-                  <option>Cash</option>
-                  <option>JazzCash</option>
-                  <option>EasyPaisa</option>
-                </select>
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Booking Status</label>
-                <select id="bStatus" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500">
-                  <option>Confirmed</option>
-                  <option>Tentative</option>
-                </select>
-              </div>
-            </div>
-          </div>
-
-          <!-- Crew Selection with Conflict Detection -->
-          <div class="pt-2 border-t border-slate-100">
-            <div class="flex items-center justify-between mb-2">
-              <label class="text-xs font-bold text-slate-800">Assign Crew Members</label>
-              <span id="selectedCrewCount" class="text-[11px] font-semibold text-brand-600">0 selected</span>
-            </div>
-
-            <!-- Live Conflict Alert Banner -->
-            <div id="conflictBanner" class="hidden mb-2.5 p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs flex items-start gap-2">
-              <svg class="w-4 h-4 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m0 3.75h.008M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"></path>
-              </svg>
-              <span id="conflictBannerText">One or more selected crew members are already booked on this date!</span>
-            </div>
-
-            <div id="crewPickerList" class="grid grid-cols-1 gap-1.5 max-h-56 overflow-y-auto pr-1"></div>
-          </div>
-
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Notes</label>
-            <textarea id="bNotes" rows="2" placeholder="Special drone shots, album requirements..." class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500"></textarea>
-          </div>
-
-          <button type="submit" class="w-full py-3 rounded-xl bg-brand-600 hover:bg-brand-700 active:scale-[0.98] transition text-white font-semibold text-sm shadow-md shadow-brand-500/25">
-            Save Event Booking
-          </button>
-        </form>
-      </section>
-
-      <!-- ========================================================= -->
-      <!-- TAB 3: CLIENT CASH FLOW LEDGER                            -->
-      <!-- ========================================================= -->
-      <section id="tab-ledger" class="tab-view space-y-4">
-        <!-- KPI Summary Grid -->
-        <div class="grid grid-cols-2 gap-3">
-          <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm">
-            <p class="text-[11px] font-medium text-slate-500">Total Receivables</p>
-            <p id="kpiTotal" class="text-base font-extrabold text-slate-900 mt-0.5">PKR 0</p>
-          </div>
-          <div class="bg-emerald-50 rounded-2xl border border-emerald-200/80 p-3.5">
-            <p class="text-[11px] font-medium text-emerald-700">Collected Total</p>
-            <p id="kpiCollected" class="text-base font-extrabold text-emerald-800 mt-0.5">PKR 0</p>
-          </div>
-          <div class="bg-amber-50 rounded-2xl border border-amber-200/80 p-3.5">
-            <p class="text-[11px] font-medium text-amber-700">Remaining Due</p>
-            <p id="kpiRemaining" class="text-base font-extrabold text-amber-800 mt-0.5">PKR 0</p>
-          </div>
-          <div class="bg-indigo-50 rounded-2xl border border-indigo-200/80 p-3.5">
-            <p class="text-[11px] font-medium text-indigo-700">Crew Payables</p>
-            <p id="kpiCrewPay" class="text-base font-extrabold text-indigo-800 mt-0.5">PKR 0</p>
-          </div>
-        </div>
-
-        <!-- Filter Chips -->
-        <div id="ledgerFilters" class="flex gap-2 overflow-x-auto no-scrollbar">
-          <button data-filter="All" class="ledger-chip px-3 py-1.5 rounded-full text-xs font-semibold bg-brand-600 text-white whitespace-nowrap">All Balances</button>
-          <button data-filter="Due" class="ledger-chip px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-600 whitespace-nowrap">Balance Due</button>
-          <button data-filter="Paid" class="ledger-chip px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-600 whitespace-nowrap">Fully Paid</button>
-        </div>
-
-        <!-- Client Ledger Cards -->
-        <div id="ledgerList" class="space-y-3"></div>
-      </section>
-
-      <!-- ========================================================= -->
-      <!-- TAB 4: CREW DIRECTORY                                     -->
-      <!-- ========================================================= -->
-      <section id="tab-crew" class="tab-view space-y-4">
-        <div id="crewRoleFilters" class="flex gap-2 overflow-x-auto no-scrollbar pb-0.5">
-          <button data-role="All" class="role-chip px-3 py-1.5 rounded-full text-xs font-semibold bg-brand-600 text-white whitespace-nowrap">All Roles</button>
-          <button data-role="Photographer" class="role-chip px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-600 whitespace-nowrap">Photographer</button>
-          <button data-role="Videographer" class="role-chip px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-600 whitespace-nowrap">Videographer</button>
-          <button data-role="Drone Operator" class="role-chip px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-600 whitespace-nowrap">Drone</button>
-          <button data-role="Editor" class="role-chip px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-600 whitespace-nowrap">Editor</button>
-        </div>
-
-        <div id="crewDirectoryList" class="space-y-2.5"></div>
-      </section>
-
-    </main>
-
-    <!-- Sticky iOS Bottom Navigation Bar -->
-    <nav class="fixed bottom-0 w-full max-w-md z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 px-2 pt-2 safe-bottom">
-      <div class="grid grid-cols-4 gap-1">
-        <button data-tab="events" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-brand-600 font-semibold">
-          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M8 3v4M16 3v4M3 10h18" stroke-linecap="round"></path>
-          </svg>
-          <span class="text-[10px]">Events</span>
-        </button>
-
-        <button data-tab="add" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 font-medium">
-          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <circle cx="12" cy="12" r="9"></circle><path d="M12 8v8M8 12h8" stroke-linecap="round"></path>
-          </svg>
-          <span class="text-[10px]">Add</span>
-        </button>
-
-        <button data-tab="ledger" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 font-medium">
-          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18.75a60.07 60.07 0 0115.797 2.101c.727.198 1.453-.342 1.453-1.096V18.75M3.75 4.5v.75A.75.75 0 013 6h-.75m0 0v-.375c0-.621.504-1.125 1.125-1.125H20.25M2.25 6v9m18-10.5v.75c0 .414.336.75.75.75h.75m-1.5-1.5h.375c.621 0 1.125.504 1.125 1.125v9.75c0 .621-.504 1.125-1.125 1.125h-.375m1.5-1.5H21a.75.75 0 00-.75.75v.75m0 0H3.75m0 0h-.375a1.125 1.125 0 01-1.125-1.125V15m1.5 1.5v-.75A.75.75 0 003 15h-.75M15 10.5a3 3 0 11-6 0 3 3 0 016 0z"></path>
-          </svg>
-          <span class="text-[10px]">Ledger</span>
-        </button>
-
-        <button data-tab="crew" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 font-medium">
-          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z"></path>
-          </svg>
-          <span class="text-[10px]">Crew</span>
-        </button>
-      </div>
-    </nav>
-
-    <!-- ========================================================= -->
-    <!-- MODAL: RECORD PAYMENT INSTALLMENT                         -->
-    <!-- ========================================================= -->
-    <div id="paymentModal" class="sheet-backdrop fixed inset-0 z-40 bg-slate-900/50 flex items-end justify-center">
-      <div class="sheet-panel w-full max-w-md bg-white rounded-t-3xl p-5 safe-bottom shadow-2xl">
-        <div class="w-10 h-1 bg-slate-300 rounded-full mx-auto mb-4"></div>
-        <div class="flex items-center justify-between mb-3">
-          <div>
-            <h3 class="text-base font-bold text-slate-900">Record Payment</h3>
-            <p id="payModalClient" class="text-xs text-slate-500">Client Name</p>
-          </div>
-          <button onclick="closeModal('paymentModal')" class="p-2 rounded-full bg-slate-100 text-slate-500">✕</button>
-        </div>
-
-        <form id="paymentForm" class="space-y-3">
-          <input type="hidden" id="payEventId" />
-          <div class="bg-slate-50 rounded-xl p-3 flex justify-between text-xs">
-            <span class="text-slate-500">Remaining Balance</span>
-            <span id="payModalDue" class="font-bold text-amber-700">PKR 0</span>
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Amount Received (PKR) *</label>
-            <input id="payAmount" required type="number" min="1" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/30" />
-          </div>
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Method</label>
-              <select id="payMethod" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm">
-                <option>Bank Transfer</option>
-                <option>Cash</option>
-                <option>JazzCash</option>
-                <option>EasyPaisa</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Date</label>
-              <input id="payDate" type="date" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm" />
-            </div>
-          </div>
-          <button type="submit" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-sm">
-            Save Payment
-          </button>
-        </form>
-      </div>
+<header>
+  <div class="brand">
+    <div class="brand-icon">📅</div>
+    <div>
+      <h1 id="pageTitle">Events</h1>
+      <div id="modeBadge" class="badge demo">● DEMO MODE · LocalStorage</div>
     </div>
-
-    <!-- ========================================================= -->
-    <!-- MODAL: SETTINGS & GOOGLE APPS SCRIPT SETUP GUIDE          -->
-    <!-- ========================================================= -->
-    <div id="settingsModal" class="sheet-backdrop fixed inset-0 z-40 bg-slate-900/50 flex items-end justify-center">
-      <div class="sheet-panel w-full max-w-md bg-white rounded-t-3xl p-5 max-h-[88vh] flex flex-col shadow-2xl safe-bottom">
-        <div class="w-10 h-1 bg-slate-300 rounded-full mx-auto mb-3 shrink-0"></div>
-        <div class="flex items-center justify-between mb-3 shrink-0">
-          <h3 class="text-base font-bold text-slate-900">Settings & Apps Script</h3>
-          <button onclick="closeModal('settingsModal')" class="p-2 rounded-full bg-slate-100 text-slate-500">✕</button>
-        </div>
-
-        <div class="overflow-y-auto space-y-4 pr-1 text-xs">
-          <!-- Connection URL -->
-          <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200 space-y-2.5">
-            <label class="block font-bold text-slate-800">Google Apps Script Web App URL</label>
-            <input id="gasUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs" />
-            <div class="flex gap-2">
-              <button id="saveGasUrlBtn" class="flex-1 py-2 rounded-xl bg-brand-600 text-white font-semibold">Connect Live</button>
-              <button id="resetDemoBtn" class="px-3 py-2 rounded-xl bg-slate-200 text-slate-700 font-semibold">Reset Demo</button>
-            </div>
-            <p class="text-[11px] text-slate-500">Leave blank to stay in offline <b>Demo Mode</b> using localStorage.</p>
-          </div>
-
-          <!-- Collapsible Apps Script Guide -->
-          <details open class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
-            <summary class="px-3.5 py-3 font-bold text-slate-800 cursor-pointer bg-slate-50 flex justify-between items-center">
-              <span>Apps Script Backend (Code.gs)</span>
-              <span class="text-brand-600 text-[11px]">Copy & Deploy</span>
-            </summary>
-            <div class="p-3 space-y-2">
-              <p class="text-[11px] text-slate-600 leading-relaxed">
-                1. Create a Google Sheet with 4 tabs: <b>Events</b>, <b>Client_Ledger</b>, <b>Team_Directory</b>, <b>Crew_Assignments</b>.<br/>
-                2. Open <b>Extensions → Apps Script</b>, paste the code below, and click <b>Deploy → New deployment → Web app</b> (Access: Anyone).
-              </p>
-              <div class="relative">
-                <button id="copyGasCodeBtn" class="absolute top-2 right-2 px-2.5 py-1 rounded-lg bg-slate-700 text-white text-[10px] font-semibold">Copy Code</button>
-                <pre id="gasCodeBlock" class="bg-slate-900 text-slate-100 p-3 rounded-xl text-[10px] overflow-x-auto leading-relaxed"><code>// Code.gs — EventPro Backend Adapter
-const SHEETS = {
-  events: 'Events',
-  ledger: 'Client_Ledger',
-  crew: 'Team_Directory',
-  assignments: 'Crew_Assignments'
-};
-
-function doGet(e) {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  const payload = {
-    events: readSheet_(ss, SHEETS.events),
-    ledger: readSheet_(ss, SHEETS.ledger),
-    crew: readSheet_(ss, SHEETS.crew),
-    assignments: readSheet_(ss, SHEETS.assignments)
-  };
-  return json_(payload);
-}
-
-function doPost(e) {
-  const body = JSON.parse(e.postData.contents);
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-
-  if (body.action === 'createEvent') {
-    const sh = ss.getSheetByName(SHEETS.events);
-    const ev = body.event;
-    sh.appendRow([ev.id, ev.clientName, ev.phone, ev.type, ev.venue, ev.date, ev.time, ev.packagePrice, ev.status, ev.notes]);
-    if (ev.advancePaid > 0) {
-      ss.getSheetByName(SHEETS.ledger).appendRow([
-        'PAY-' + Date.now(), ev.id, ev.date, ev.advancePaid, ev.method || 'Bank Transfer', 'Advance'
-      ]);
-    }
-    const asSh = ss.getSheetByName(SHEETS.assignments);
-    (ev.crewIds || []).forEach(cid => asSh.appendRow([ev.id, cid, 'Pending']));
-    return json_({ ok: true, id: ev.id });
-  }
-
-  if (body.action === 'recordPayment') {
-    const p = body.payment;
-    ss.getSheetByName(SHEETS.ledger).appendRow([
-      'PAY-' + Date.now(), p.eventId, p.date, p.amount, p.method, 'Installment'
-    ]);
-    return json_({ ok: true });
-  }
-  return json_({ ok: false, error: 'Unknown action' });
-}
-
-function readSheet_(ss, name) {
-  const sh = ss.getSheetByName(name);
-  if (!sh) return [];
-  const data = sh.getDataRange().getValues();
-  if (data.length < 2) return [];
-  const headers = data[0];
-  return data.slice(1).map(r => Object.fromEntries(headers.map((h, i) => [h, r[i]])));
-}
-
-function json_(obj) {
-  return ContentService.createTextOutput(JSON.stringify(obj))
-    .setMimeType(ContentService.MimeType.JSON);
-}</code></pre>
-              </div>
-            </div>
-          </details>
-        </div>
-      </div>
-    </div>
-
   </div>
+  <div style="display:flex;gap:8px;">
+    <button class="icon-btn" onclick="syncFromGAS(true)" title="Refresh">🔄</button>
+    <button class="icon-btn" onclick="openSettings()" title="Settings">⚙️</button>
+  </div>
+</header>
 
-  <!-- ========================================================= -->
-  <!-- APPLICATION LOGIC & GOOGLE APPS SCRIPT ADAPTER            -->
-  <!-- ========================================================= -->
-  <script>
-    // Configurable Google Apps Script Web App URL
-    let GAS_WEB_APP_URL = localStorage.getItem('eventpro_gas_url') || '';
-    const STORAGE_KEY = 'eventpro_demo_data_v1';
+<main>
+  <!-- EVENTS TAB -->
+  <section id="tab-events" class="tab-view active">
+    <input id="eventSearch" class="search-box" placeholder="Search client, venue, event type..." oninput="renderEvents()" />
+    <div class="chips" id="statusChips">
+      <button class="chip active" onclick="setStatusFilter('All', this)">All</button>
+      <button class="chip" onclick="setStatusFilter('Confirmed', this)">Confirmed</button>
+      <button class="chip" onclick="setStatusFilter('Tentative', this)">Tentative</button>
+      <button class="chip" onclick="setStatusFilter('Completed', this)">Completed</button>
+      <button class="chip" onclick="setStatusFilter('Cancelled', this)">Cancelled</button>
+    </div>
+    <div id="eventsList"></div>
+  </section>
 
-    // Default realistic demo dataset (PKR)
-    const DEFAULT_DATA = {
-      crew: [
-        { id: 'C1', name: 'Bilal Ahmed', role: 'Photographer', phone: '0300-4411220', rate: 18000, payoutStatus: 'Pending' },
-        { id: 'C2', name: 'Zainab Tariq', role: 'Photographer', phone: '0321-5522331', rate: 16000, payoutStatus: 'Paid' },
-        { id: 'C3', name: 'Usman Raza', role: 'Videographer', phone: '0333-6633442', rate: 22000, payoutStatus: 'Pending' },
-        { id: 'C4', name: 'Hamza Malik', role: 'Drone Operator', phone: '0301-7744553', rate: 15000, payoutStatus: 'Pending' },
-        { id: 'C5', name: 'Sana Farooq', role: 'Editor', phone: '0345-8855664', rate: 12000, payoutStatus: 'Paid' },
-        { id: 'C6', name: 'Adeel Qureshi', role: 'Videographer', phone: '0312-9966775', rate: 20000, payoutStatus: 'Pending' }
-      ],
-      events: [
-        {
-          id: 'EV-101',
-          clientName: 'Dr. Salman Khurshid',
-          phone: '0300-8812345',
-          type: 'Barat / Wedding',
-          venue: 'Serena Hotel, Islamabad',
-          date: '2027-01-03',
-          time: '19:00',
-          packagePrice: 240000,
-          status: 'Confirmed',
-          notes: 'Full cinema coverage + same-day edit reel',
-          crewIds: ['C1', 'C3', 'C4']
-        },
-        {
-          id: 'EV-102',
-          clientName: 'Hina & Fahad',
-          phone: '0322-7744112',
-          type: 'Mehndi Night',
-          venue: 'Marquee 18, F-10',
-          date: '2027-01-03',
-          time: '20:00',
-          packagePrice: 130000,
-          status: 'Confirmed',
-          notes: 'Focus on stage & family portraits',
-          crewIds: ['C2', 'C6']
-        },
-        {
-          id: 'EV-103',
-          clientName: 'Apex Tech Summit',
-          phone: '0331-5599001',
-          type: 'Corporate Event',
-          venue: 'Pak-China Center, G-6',
-          date: '2027-01-08',
-          time: '09:30',
-          packagePrice: 95000,
-          status: 'Tentative',
-          notes: 'Keynote photos + highlight video',
-          crewIds: ['C1', 'C5']
-        },
-        {
-          id: 'EV-104',
-          clientName: 'Kamran Siddiqui',
-          phone: '0345-2211998',
-          type: 'Walima',
-          venue: 'Islamabad Club',
-          date: '2026-12-22',
-          time: '18:30',
-          packagePrice: 175000,
-          status: 'Completed',
-          notes: '2 luxury albums included',
-          crewIds: ['C2', 'C3', 'C5']
+  <!-- ADD / EDIT EVENT TAB -->
+  <section id="tab-add" class="tab-view">
+    <div class="card">
+      <h2 id="eventFormTitle" style="margin:0 0 8px;font-size:17px;">New Event Booking</h2>
+      <input type="hidden" id="evId" />
+      <label>Client Name *</label>
+      <input id="evClient" placeholder="e.g. Sana Wedding" />
+      <div class="grid-2">
+        <div>
+          <label>Phone</label>
+          <input id="evPhone" placeholder="0300-1234567" />
+        </div>
+        <div>
+          <label>Event Type</label>
+          <input id="evType" placeholder="Mehndi / Barat / Walima" />
+        </div>
+      </div>
+      <label>Venue</label>
+      <input id="evVenue" placeholder="Serena Hotel, Islamabad" />
+      <div class="grid-2">
+        <div>
+          <label>Date *</label>
+          <input id="evDate" type="date" onchange="renderCrewPicker()" />
+        </div>
+        <div>
+          <label>Time</label>
+          <input id="evTime" type="time" value="18:00" />
+        </div>
+      </div>
+      <div class="grid-2">
+        <div>
+          <label>Package Price (PKR) *</label>
+          <input id="evPrice" type="number" placeholder="150000" />
+        </div>
+        <div>
+          <label>Status</label>
+          <select id="evStatus">
+            <option value="Confirmed">Confirmed</option>
+            <option value="Tentative">Tentative</option>
+            <option value="Completed">Completed</option>
+            <option value="Cancelled">Cancelled</option>
+          </select>
+        </div>
+      </div>
+      <div id="advanceFields" class="grid-2">
+        <div>
+          <label>Initial Advance (PKR)</label>
+          <input id="evAdvance" type="number" placeholder="0" />
+        </div>
+        <div>
+          <label>Payment Method</label>
+          <select id="evPayMethod">
+            <option>Cash</option>
+            <option>Bank Transfer</option>
+            <option>JazzCash</option>
+            <option>EasyPaisa</option>
+          </select>
+        </div>
+      </div>
+      <label>Assign Crew (conflicts highlighted)</label>
+      <div id="crewPicker" class="crew-picker"></div>
+      <div style="margin-top:14px;display:flex;gap:8px;">
+        <button class="btn primary full" id="saveEventBtn" onclick="saveEvent()">Save Booking</button>
+        <button class="btn" id="cancelEditBtn" style="display:none;" onclick="resetEventForm()">Clear</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- CLIENT LEDGER TAB -->
+  <section id="tab-ledger" class="tab-view">
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-label">Total Receivable</div>
+        <div class="kpi-val" id="kpiTotal">PKR 0</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Collected</div>
+        <div class="kpi-val" style="color:var(--success);" id="kpiCollected">PKR 0</div>
+      </div>
+      <div class="kpi" style="grid-column:span 2;">
+        <div class="kpi-label">Remaining Balance Due</div>
+        <div class="kpi-val" style="color:var(--danger);" id="kpiDue">PKR 0</div>
+      </div>
+    </div>
+    <div id="ledgerList"></div>
+  </section>
+
+  <!-- CREW TAB -->
+  <section id="tab-crew" class="tab-view">
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-label">Cash Given to Crew</div>
+        <div class="kpi-val" style="color:var(--danger);" id="kpiCrewGiven">PKR 0</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Cash Taken / Returned</div>
+        <div class="kpi-val" style="color:var(--success);" id="kpiCrewRecv">PKR 0</div>
+      </div>
+    </div>
+    <button class="btn primary full" style="margin-bottom:12px;" onclick="openCrewModal()">+ Add New Crew Member</button>
+    <div id="crewList"></div>
+  </section>
+</main>
+
+<nav class="bottom-nav">
+  <button class="nav-btn active" data-tab="events" onclick="switchTab('events')"><span class="ico">📅</span>Events</button>
+  <button class="nav-btn" data-tab="add" onclick="switchTab('add')"><span class="ico">➕</span>Add/Edit</button>
+  <button class="nav-btn" data-tab="ledger" onclick="switchTab('ledger')"><span class="ico">💳</span>Ledger</button>
+  <button class="nav-btn" data-tab="crew" onclick="switchTab('crew')"><span class="ico">👥</span>Crew</button>
+</nav>
+
+<!-- MODAL: SETTINGS -->
+<div id="modalSettings" class="modal-bg">
+  <div class="modal">
+    <div class="modal-head">
+      <h2>Settings & Google Sheets</h2>
+      <button class="icon-btn" onclick="closeModal('modalSettings')">✕</button>
+    </div>
+    <label>Google Apps Script Web App URL (/exec)</label>
+    <input id="gasUrlInput" placeholder="https://script.google.com/macros/s/.../exec" />
+    <div style="display:flex;gap:8px;margin-top:12px;">
+      <button class="btn primary full" onclick="connectGAS()">Connect Live</button>
+      <button class="btn" onclick="clearDemoData()">Reset Demo</button>
+    </div>
+    <p style="font-size:12px;color:var(--muted);margin-top:10px;">Leave blank to stay in offline Demo Mode (localStorage).</p>
+  </div>
+</div>
+
+<!-- MODAL: RECORD CLIENT PAYMENT -->
+<div id="modalPay" class="modal-bg">
+  <div class="modal">
+    <div class="modal-head">
+      <h2>Record Client Payment</h2>
+      <button class="icon-btn" onclick="closeModal('modalPay')">✕</button>
+    </div>
+    <input type="hidden" id="payEventId" />
+    <input type="hidden" id="payClient" />
+    <div id="payHeader" style="font-weight:700;margin-bottom:8px;"></div>
+    <div class="grid-2">
+      <div><label>Amount (PKR) *</label><input id="payAmount" type="number" /></div>
+      <div><label>Date</label><input id="payDate" type="date" /></div>
+    </div>
+    <label>Method</label>
+    <select id="payMethod">
+      <option>Cash</option><option>Bank Transfer</option><option>JazzCash</option><option>EasyPaisa</option>
+    </select>
+    <label>Notes</label>
+    <input id="payNotes" placeholder="Installment / Final settlement" />
+    <button class="btn success full" style="margin-top:14px;" onclick="submitClientPayment()">Save Payment</button>
+  </div>
+</div>
+
+<!-- MODAL: ADD / EDIT CREW MEMBER -->
+<div id="modalCrew" class="modal-bg">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="crewModalTitle">Add Crew Member</h2>
+      <button class="icon-btn" onclick="closeModal('modalCrew')">✕</button>
+    </div>
+    <input type="hidden" id="crId" />
+    <label>Name *</label>
+    <input id="crName" placeholder="e.g. Bilal Ahmed" />
+    <div class="grid-2">
+      <div><label>Role</label><input id="crRole" placeholder="Photographer / Videographer" /></div>
+      <div><label>Default Rate (PKR)</label><input id="crRate" type="number" placeholder="15000" /></div>
+    </div>
+    <label>Phone</label>
+    <input id="crPhone" placeholder="0300-1234567" />
+    <button class="btn primary full" style="margin-top:14px;" onclick="saveCrewMember()">Save Crew Member</button>
+  </div>
+</div>
+
+<!-- MODAL: CREW CASH FLOW (GIVE / TAKE) -->
+<div id="modalCrewCash" class="modal-bg">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="crewCashTitle">Crew Cash Flow</h2>
+      <button class="icon-btn" onclick="closeModal('modalCrewCash')">✕</button>
+    </div>
+    <input type="hidden" id="ccMemberId" />
+    <input type="hidden" id="ccMemberName" />
+    <div class="grid-2">
+      <div>
+        <label>Type</label>
+        <select id="ccType">
+          <option value="Given">Given (Paid to Crew)</option>
+          <option value="Received">Received (Taken Back)</option>
+        </select>
+      </div>
+      <div>
+        <label>Amount (PKR) *</label>
+        <input id="ccAmount" type="number" placeholder="5000" />
+      </div>
+    </div>
+    <div class="grid-2">
+      <div><label>Date</label><input id="ccDate" type="date" /></div>
+      <div>
+        <label>Method</label>
+        <select id="ccMethod">
+          <option>Cash</option><option>Bank Transfer</option><option>JazzCash</option><option>EasyPaisa</option>
+        </select>
+      </div>
+    </div>
+    <label>Notes / Event Ref</label>
+    <input id="ccNotes" placeholder="Advance / Event payout / Returned" />
+    <button class="btn primary full" style="margin-top:14px;" onclick="saveCrewCash()">Save Cash Entry</button>
+    <h3 style="font-size:14px;margin:16px 0 6px;">Recent History</h3>
+    <div id="crewCashHistory"></div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+  const STORE_KEY = 'eventpro_v2_data';
+  const URL_KEY = 'eventpro_gas_url';
+  let statusFilter = 'All';
+  let gasUrl = localStorage.getItem(URL_KEY) || '';
+
+  const DEFAULT_DATA = {
+    events: [
+      { id: 'EVT-101', clientName: 'Dr. Salman Khurshid', phone: '0300-5551234', eventType: 'Barat / Wedding', venue: 'Serena Hotel, Islamabad', date: '2027-01-03', time: '19:00', packagePrice: 240000, status: 'Confirmed', crew: ['TM-1', 'TM-2'] },
+      { id: 'EVT-102', clientName: 'Kamran Siddiqui', phone: '0321-4449876', eventType: 'Walima', venue: 'Islamabad Club', date: '2026-12-22', time: '18:30', packagePrice: 175000, status: 'Completed', crew: ['TM-2'] }
+    ],
+    ledger: [
+      { id: 'PAY-1', eventId: 'EVT-101', clientName: 'Dr. Salman Khurshid', date: '2026-12-10', amount: 100000, method: 'Bank Transfer', notes: 'Advance' },
+      { id: 'PAY-2', eventId: 'EVT-102', clientName: 'Kamran Siddiqui', date: '2026-12-20', amount: 175000, method: 'Cash', notes: 'Full payment' }
+    ],
+    crew: [
+      { id: 'TM-1', name: 'Hamza', role: 'Lead Photographer', phone: '0301-1112233', rate: 18000 },
+      { id: 'TM-2', name: 'Bilal', role: 'Videographer', phone: '0302-2223344', rate: 15000 },
+      { id: 'TM-3', name: 'Adeel', role: 'Drone Operator', phone: '0303-3334455', rate: 12000 }
+    ],
+    crewLedger: [
+      { id: 'CL-1', memberId: 'TM-1', memberName: 'Hamza', date: '2026-12-20', type: 'Given', amount: 10000, method: 'Cash', notes: 'Advance for January' }
+    ]
+  };
+
+  let db = JSON.parse(localStorage.getItem(STORE_KEY) || 'null') || JSON.parse(JSON.stringify(DEFAULT_DATA));
+
+  const fmt = n => 'PKR ' + Number(n || 0).toLocaleString('en-PK');
+  const today = () => new Date().toISOString().slice(0, 10);
+
+  function saveLocal() {
+    localStorage.setItem(STORE_KEY, JSON.stringify(db));
+  }
+
+  function toast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg; t.style.display = 'block';
+    setTimeout(() => t.style.display = 'none', 2600);
+  }
+
+  function updateBadge() {
+    const b = document.getElementById('modeBadge');
+    if (gasUrl) {
+      b.className = 'badge live';
+      b.textContent = '● LIVE GAS · Google Sheets';
+    } else {
+      b.className = 'badge demo';
+      b.textContent = '● DEMO MODE · LocalStorage';
+    }
+  }
+
+  async function postToGAS(payload) {
+    if (!gasUrl) return;
+    try {
+      await fetch(gasUrl, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain' },
+        body: JSON.stringify(payload)
+      });
+    } catch (e) {
+      console.warn('GAS sync error:', e);
+    }
+  }
+
+  async function syncFromGAS(showMsg = false) {
+    if (!gasUrl) { if (showMsg) toast('Demo mode — no Google Sheet URL set'); return; }
+    try {
+      const res = await fetch(gasUrl);
+      const data = await res.json();
+      if (data.status === 'ok') {
+        const asns = data.assignments || [];
+        if (Array.isArray(data.events) && data.events.length) {
+          db.events = data.events.map(ev => {
+            const evId = ev['Event ID'];
+            const assignedIds = asns.filter(a => a['Event ID'] === evId).map(a => a['Member ID'] || a['Member Name']);
+            return {
+              id: evId,
+              clientName: ev['Client Name'],
+              phone: ev['Phone'],
+              eventType: ev['Event Type'],
+              venue: ev['Venue'],
+              date: ev['Date'],
+              time: ev['Time'] || '18:00',
+              packagePrice: Number(ev['Package Price'] || 0),
+              status: ev['Status'] || 'Confirmed',
+              crew: assignedIds
+            };
+          });
         }
-      ],
-      ledger: [
-        { id: 'PAY-1', eventId: 'EV-101', date: '2026-12-15', amount: 100000, method: 'Bank Transfer', note: 'Advance' },
-        { id: 'PAY-2', eventId: 'EV-102', date: '2026-12-18', amount: 65000, method: 'JazzCash', note: 'Advance' },
-        { id: 'PAY-3', eventId: 'EV-104', date: '2026-12-22', amount: 175000, method: 'Cash', note: 'Full Settlement' }
-      ]
+        if (Array.isArray(data.ledger)) {
+          db.ledger = data.ledger.map(l => ({
+            id: l['Payment ID'], eventId: l['Event ID'], clientName: l['Client Name'],
+            date: l['Date'], amount: Number(l['Amount'] || 0), method: l['Method'], notes: l['Notes']
+          }));
+        }
+        if (Array.isArray(data.crew) && data.crew.length) {
+          db.crew = data.crew.map(c => ({
+            id: c['Member ID'], name: c['Name'], role: c['Role'], phone: c['Phone'], rate: Number(c['Default Rate'] || 0)
+          }));
+        }
+        if (Array.isArray(data.crewLedger)) {
+          db.crewLedger = data.crewLedger.map(cl => ({
+            id: cl['Entry ID'], memberId: cl['Member ID'], memberName: cl['Member Name'],
+            date: cl['Date'], type: cl['Type'], amount: Number(cl['Amount'] || 0), method: cl['Method'], notes: cl['Notes']
+          }));
+        }
+        saveLocal();
+        renderAll();
+        if (showMsg) toast('Synced with Google Sheets');
+      }
+    } catch (e) {
+      if (showMsg) toast('Sync failed — check /exec URL');
+    }
+  }
+
+  function switchTab(tab) {
+    document.querySelectorAll('.tab-view').forEach(el => el.classList.remove('active'));
+    document.getElementById('tab-' + tab).classList.add('active');
+    document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === tab));
+    const titles = { events: 'Events', add: document.getElementById('evId').value ? 'Edit Event' : 'Add Booking', ledger: 'Client Ledger', crew: 'Crew & Cash Flow' };
+    document.getElementById('pageTitle').textContent = titles[tab];
+    if (tab === 'add') renderCrewPicker();
+    if (tab === 'ledger') renderLedger();
+    if (tab === 'crew') renderCrew();
+  }
+
+  function setStatusFilter(st, el) {
+    statusFilter = st;
+    document.querySelectorAll('#statusChips .chip').forEach(c => c.classList.remove('active'));
+    el.classList.add('active');
+    renderEvents();
+  }
+
+  function crewName(idOrName) {
+    const m = db.crew.find(c => c.id === idOrName || c.name === idOrName);
+    return m ? m.name : idOrName;
+  }
+
+  function renderEvents() {
+    const q = (document.getElementById('eventSearch').value || '').toLowerCase();
+    const list = db.events.filter(ev => {
+      if (statusFilter !== 'All' && ev.status !== statusFilter) return false;
+      return `${ev.clientName} ${ev.venue} ${ev.eventType}`.toLowerCase().includes(q);
+    });
+    const el = document.getElementById('eventsList');
+    if (!list.length) { el.innerHTML = '<div class="card" style="text-align:center;color:var(--muted);">No events found.</div>'; return; }
+    el.innerHTML = list.map(ev => `
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h3 class="card-title">${ev.clientName}</h3>
+            <div class="card-sub">${ev.eventType || 'Event'}</div>
+          </div>
+          <span class="status-pill status-${ev.status}">${ev.status}</span>
+        </div>
+        <div class="meta">📍 ${ev.venue || '—'}</div>
+        <div class="meta">🗓 ${ev.date || '—'} • ${ev.time || ''} ${ev.phone ? '· 📞 ' + ev.phone : ''}</div>
+        <div class="crew-tags">${(ev.crew || []).map(id => `<span class="tag">${crewName(id)}</span>`).join('') || '<span class="meta">No crew assigned</span>'}</div>
+        <div class="card-foot">
+          <div class="price">${fmt(ev.packagePrice)}</div>
+          <div class="btn-row">
+            <button class="btn" onclick="editEvent('${ev.id}')">✏️ Edit</button>
+            ${ev.status !== 'Cancelled' ? `<button class="btn danger" onclick="cancelEvent('${ev.id}')">Cancel</button>` : ''}
+          </div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function renderCrewPicker(preselected = null) {
+    const date = document.getElementById('evDate').value;
+    const editingId = document.getElementById('evId').value;
+    const checkedIds = preselected || [...document.querySelectorAll('.crew-chk:checked')].map(i => i.value);
+    const busy = new Set();
+    if (date) {
+      db.events.forEach(ev => {
+        if (ev.id !== editingId && ev.status !== 'Cancelled' && ev.date === date) {
+          (ev.crew || []).forEach(c => busy.add(c));
+        }
+      });
+    }
+    document.getElementById('crewPicker').innerHTML = db.crew.map(m => {
+      const isBusy = busy.has(m.id) || busy.has(m.name);
+      const isChecked = checkedIds.includes(m.id) || checkedIds.includes(m.name);
+      return `
+        <label class="crew-opt ${isBusy ? 'conflict' : ''}" style="margin:0;">
+          <div style="display:flex;align-items:center;">
+            <input type="checkbox" class="crew-chk" value="${m.id}" ${isChecked ? 'checked' : ''} />
+            <span><strong>${m.name}</strong> · ${m.role}</span>
+          </div>
+          <span style="font-size:11px;font-weight:700;color:${isBusy ? 'var(--danger)' : 'var(--muted)'};">
+            ${isBusy ? 'BOOKED' : fmt(m.rate)}
+          </span>
+        </label>
+      `;
+    }).join('') || '<div class="meta">Add crew members on the Crew tab first.</div>';
+  }
+
+  function resetEventForm() {
+    document.getElementById('evId').value = '';
+    document.getElementById('eventFormTitle').textContent = 'New Event Booking';
+    document.getElementById('saveEventBtn').textContent = 'Save Booking';
+    document.getElementById('cancelEditBtn').style.display = 'none';
+    document.getElementById('advanceFields').style.display = 'grid';
+    ['evClient','evPhone','evType','evVenue','evDate','evPrice','evAdvance'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('evTime').value = '18:00';
+    document.getElementById('evStatus').value = 'Confirmed';
+    renderCrewPicker([]);
+  }
+
+  function editEvent(id) {
+    const ev = db.events.find(e => e.id === id);
+    if (!ev) return;
+    document.getElementById('evId').value = ev.id;
+    document.getElementById('eventFormTitle').textContent = 'Edit Event: ' + ev.clientName;
+    document.getElementById('saveEventBtn').textContent = 'Update Event';
+    document.getElementById('cancelEditBtn').style.display = 'inline-block';
+    document.getElementById('advanceFields').style.display = 'none';
+    document.getElementById('evClient').value = ev.clientName || '';
+    document.getElementById('evPhone').value = ev.phone || '';
+    document.getElementById('evType').value = ev.eventType || '';
+    document.getElementById('evVenue').value = ev.venue || '';
+    document.getElementById('evDate').value = ev.date || '';
+    document.getElementById('evTime').value = ev.time || '18:00';
+    document.getElementById('evPrice').value = ev.packagePrice || 0;
+    document.getElementById('evStatus').value = ev.status || 'Confirmed';
+    switchTab('add');
+    renderCrewPicker(ev.crew || []);
+  }
+
+  async function saveEvent() {
+    const clientName = document.getElementById('evClient').value.trim();
+    const date = document.getElementById('evDate').value;
+    const price = Number(document.getElementById('evPrice').value || 0);
+    if (!clientName || !date) { toast('Client name and date are required'); return; }
+    const editingId = document.getElementById('evId').value;
+    const selectedIds = [...document.querySelectorAll('.crew-chk:checked')].map(i => i.value);
+    const selectedCrewObjects = selectedIds.map(id => {
+      const m = db.crew.find(c => c.id === id);
+      return m ? { id: m.id, name: m.name, rate: m.rate } : { id, name: id, rate: 0 };
+    });
+
+    const basePayload = {
+      clientName,
+      phone: document.getElementById('evPhone').value.trim(),
+      eventType: document.getElementById('evType').value.trim() || 'Event',
+      venue: document.getElementById('evVenue').value.trim(),
+      date,
+      time: document.getElementById('evTime').value,
+      packagePrice: price,
+      status: document.getElementById('evStatus').value
     };
 
-    let state = {
-      data: loadDemoData(),
-      eventStatusFilter: 'All',
-      eventSearch: '',
-      ledgerFilter: 'All',
-      crewRoleFilter: 'All',
-      selectedCrewIds: new Set()
-    };
-
-    // Format PKR currency cleanly
-    const fmtPKR = (n) => 'PKR ' + Number(n || 0).toLocaleString('en-PK');
-
-    function loadDemoData() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        return raw ? JSON.parse(raw) : structuredClone(DEFAULT_DATA);
-      } catch (e) {
-        return structuredClone(DEFAULT_DATA);
+    if (editingId) {
+      const idx = db.events.findIndex(e => e.id === editingId);
+      if (idx > -1) db.events[idx] = { ...db.events[idx], ...basePayload, crew: selectedIds };
+      saveLocal();
+      await postToGAS({ action: 'updateEvent', eventId: editingId, ...basePayload, crew: selectedCrewObjects });
+      toast('Event updated');
+    } else {
+      const newId = 'EVT-' + Date.now().toString().slice(-6);
+      const advance = Number(document.getElementById('evAdvance').value || 0);
+      const method = document.getElementById('evPayMethod').value;
+      db.events.unshift({ id: newId, ...basePayload, crew: selectedIds });
+      if (advance > 0) {
+        db.ledger.push({ id: 'PAY-' + Date.now().toString().slice(-6), eventId: newId, clientName, date, amount: advance, method, notes: 'Advance' });
       }
+      saveLocal();
+      await postToGAS({ action: 'addEvent', eventId: newId, ...basePayload, crew: selectedCrewObjects, advance, paymentMethod: method });
+      toast('Booking saved');
     }
+    resetEventForm();
+    renderAll();
+    switchTab('events');
+  }
 
-    function saveDemoData() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.data));
-      } catch (e) {
-        console.warn('LocalStorage save failed:', e);
-      }
-    }
+  async function cancelEvent(id) {
+    if (!confirm('Cancel this event? It will be marked Cancelled and removed from Google Calendar.')) return;
+    const ev = db.events.find(e => e.id === id);
+    if (!ev) return;
+    ev.status = 'Cancelled';
+    saveLocal();
+    await postToGAS({ action: 'cancelEvent', eventId: id });
+    renderAll();
+    toast('Event cancelled');
+  }
 
-    // Toast helper (replaces alert)
-    function showToast(msg, isError = false) {
-      const el = document.getElementById('toast');
-      document.getElementById('toastMsg').textContent = msg;
-      document.getElementById('toastIcon').textContent = isError ? '⚠' : '✓';
-      el.className = `fixed top-20 left-1/2 -translate-x-1/2 z-50 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2 max-w-[90%] ${isError ? 'bg-rose-600' : 'bg-slate-900'}`;
-      el.classList.remove('hidden');
-      setTimeout(() => el.classList.add('hidden'), 2600);
-    }
+  function renderLedger() {
+    let total = 0, collected = 0;
+    const activeEvents = db.events.filter(e => e.status !== 'Cancelled');
+    const html = activeEvents.map(ev => {
+      const paid = db.ledger.filter(p => p.eventId === ev.id).reduce((s, p) => s + Number(p.amount || 0), 0);
+      const due = Math.max(0, Number(ev.packagePrice || 0) - paid);
+      const pct = ev.packagePrice > 0 ? Math.min(100, Math.round((paid / ev.packagePrice) * 100)) : 0;
+      total += Number(ev.packagePrice || 0);
+      collected += paid;
+      return `
+        <div class="card">
+          <div class="card-head">
+            <div><h3 class="card-title">${ev.clientName}</h3><div class="meta">${ev.eventType} · ${ev.date}</div></div>
+            <span class="status-pill ${due === 0 ? 'status-Confirmed' : 'status-Tentative'}">${due === 0 ? 'Paid' : 'Due'}</span>
+          </div>
+          <div class="progress"><div style="width:${pct}%"></div></div>
+          <div class="card-foot">
+            <div style="font-size:12px;color:var(--muted);">Paid: <strong>${fmt(paid)}</strong> · Due: <strong style="color:var(--danger);">${fmt(due)}</strong></div>
+            <button class="btn primary" onclick="openPayModal('${ev.id}','${ev.clientName.replace(/'/g,"\\'")}')">+ Pay</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+    document.getElementById('kpiTotal').textContent = fmt(total);
+    document.getElementById('kpiCollected').textContent = fmt(collected);
+    document.getElementById('kpiDue').textContent = fmt(Math.max(0, total - collected));
+    document.getElementById('ledgerList').innerHTML = html || '<div class="card">No active events.</div>';
+  }
 
-    // Modal helpers
-    function openModal(id) { document.getElementById(id).classList.add('open'); }
-    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+  function openPayModal(evId, client) {
+    document.getElementById('payEventId').value = evId;
+    document.getElementById('payClient').value = client;
+    document.getElementById('payHeader').textContent = client;
+    document.getElementById('payAmount').value = '';
+    document.getElementById('payDate').value = today();
+    document.getElementById('payNotes').value = '';
+    document.getElementById('modalPay').classList.add('open');
+  }
 
-    // Get total paid for an event
-    function getEventPaid(eventId) {
-      return state.data.ledger
-        .filter(p => p.eventId === eventId)
-        .reduce((sum, p) => sum + Number(p.amount || 0), 0);
-    }
+  async function submitClientPayment() {
+    const eventId = document.getElementById('payEventId').value;
+    const clientName = document.getElementById('payClient').value;
+    const amount = Number(document.getElementById('payAmount').value || 0);
+    const date = document.getElementById('payDate').value || today();
+    const method = document.getElementById('payMethod').value;
+    const notes = document.getElementById('payNotes').value.trim();
+    if (amount <= 0) { toast('Enter a valid amount'); return; }
+    db.ledger.push({ id: 'PAY-' + Date.now().toString().slice(-6), eventId, clientName, date, amount, method, notes });
+    saveLocal();
+    await postToGAS({ action: 'addPayment', eventId, clientName, date, amount, method, notes });
+    closeModal('modalPay');
+    renderLedger();
+    toast('Payment recorded');
+  }
 
-    // Update top mode indicator
-    function updateModeUI() {
-      const badge = document.getElementById('modeBadge');
-      const sub = document.getElementById('headerSubtitle');
-      if (GAS_WEB_APP_URL) {
-        badge.className = 'inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wide px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700';
-        badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Live GAS';
-        sub.textContent = 'Google Sheets';
-      } else {
-        badge.className = 'inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wide px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-700';
-        badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> Demo Mode';
-        sub.textContent = 'LocalStorage';
-      }
-    }
+  function renderCrew() {
+    let totalGiven = 0, totalRecv = 0;
+    db.crewLedger.forEach(cl => {
+      if (cl.type === 'Given') totalGiven += Number(cl.amount || 0);
+      else totalRecv += Number(cl.amount || 0);
+    });
+    document.getElementById('kpiCrewGiven').textContent = fmt(totalGiven);
+    document.getElementById('kpiCrewRecv').textContent = fmt(totalRecv);
 
-    // =========================================================
-    // RENDER TAB 1: EVENTS
-    // =========================================================
-    function renderEvents() {
-      const container = document.getElementById('eventsList');
-      const q = state.eventSearch.toLowerCase();
-      const filtered = state.data.events
-        .filter(ev => state.eventStatusFilter === 'All' || ev.status === state.eventStatusFilter)
-        .filter(ev =>
-          ev.clientName.toLowerCase().includes(q) ||
-          ev.venue.toLowerCase().includes(q) ||
-          ev.type.toLowerCase().includes(q)
-        )
-        .sort((a, b) => a.date.localeCompare(b.date));
-
-      if (!filtered.length) {
-        container.innerHTML = `<div class="text-center py-10 bg-white rounded-2xl border border-slate-200 text-slate-400 text-sm">No matching events found.</div>`;
-        return;
-      }
-
-      const statusStyles = {
-        Confirmed: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-        Tentative: 'bg-amber-50 text-amber-700 border-amber-200',
-        Completed: 'bg-slate-100 text-slate-600 border-slate-200'
-      };
-
-      container.innerHTML = filtered.map(ev => {
-        const crewTags = (ev.crewIds || []).map(cid => {
-          const member = state.data.crew.find(c => c.id === cid);
-          return member ? `<span class="px-2 py-0.5 rounded-md bg-brand-50 text-brand-700 text-[10px] font-semibold">${member.name.split(' ')[0]}</span>` : '';
-        }).join('');
-
-        return `
-          <article class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-2.5">
-            <div class="flex items-start justify-between gap-2">
-              <div>
-                <h3 class="text-sm font-bold text-slate-900">${ev.clientName}</h3>
-                <p class="text-xs font-medium text-brand-600">${ev.type}</p>
-              </div>
-              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${statusStyles[ev.status] || statusStyles.Confirmed}">${ev.status}</span>
+    document.getElementById('crewList').innerHTML = db.crew.map(m => {
+      const mTxs = db.crewLedger.filter(cl => cl.memberId === m.id);
+      const given = mTxs.filter(t => t.type === 'Given').reduce((s, t) => s + Number(t.amount || 0), 0);
+      const recv = mTxs.filter(t => t.type === 'Received').reduce((s, t) => s + Number(t.amount || 0), 0);
+      const net = given - recv;
+      return `
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">${m.name}</h3>
+              <div class="card-sub">${m.role} · Rate: ${fmt(m.rate)}</div>
             </div>
-            <div class="text-xs text-slate-600 space-y-1">
-              <div class="flex items-center gap-1.5">
-                <span class="text-slate-400">📍</span><span>${ev.venue}</span>
-              </div>
-              <div class="flex items-center gap-1.5">
-                <span class="text-slate-400">📅</span><span>${ev.date} • ${ev.time || '18:00'}</span>
-              </div>
-            </div>
-            <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
-              <div class="flex flex-wrap gap-1">${crewTags || '<span class="text-[10px] text-slate-400">No crew assigned</span>'}</div>
-              <span class="text-xs font-bold text-slate-800 whitespace-nowrap">${fmtPKR(ev.packagePrice)}</span>
-            </div>
-          </article>
-        `;
-      }).join('');
-    }
-
-    // =========================================================
-    // RENDER TAB 2: CREW PICKER + CONFLICT DETECTION
-    // =========================================================
-    function renderCrewPicker() {
-      const dateVal = document.getElementById('bDate').value;
-      const list = document.getElementById('crewPickerList');
-      const banner = document.getElementById('conflictBanner');
-      const bannerText = document.getElementById('conflictBannerText');
-      const countEl = document.getElementById('selectedCrewCount');
-
-      // Find crew booked on selected date
-      const bookedMap = {};
-      if (dateVal) {
-        state.data.events.forEach(ev => {
-          if (ev.date === dateVal && ev.status !== 'Completed') {
-            (ev.crewIds || []).forEach(cid => {
-              bookedMap[cid] = ev.clientName;
-            });
-          }
-        });
-      }
-
-      const conflicts = [];
-      state.selectedCrewIds.forEach(cid => {
-        if (bookedMap[cid]) {
-          const m = state.data.crew.find(c => c.id === cid);
-          if (m) conflicts.push(`${m.name} (${bookedMap[cid]})`);
-        }
-      });
-
-      if (conflicts.length) {
-        banner.classList.remove('hidden');
-        bannerText.textContent = `Conflict on ${dateVal}: ${conflicts.join(', ')} already booked!`;
-      } else {
-        banner.classList.add('hidden');
-      }
-
-      countEl.textContent = `${state.selectedCrewIds.size} selected`;
-
-      list.innerHTML = state.data.crew.map(c => {
-        const isSelected = state.selectedCrewIds.has(c.id);
-        const bookedFor = bookedMap[c.id];
-        return `
-          <label class="flex items-center justify-between p-2.5 rounded-xl border cursor-pointer transition ${
-            isSelected
-              ? (bookedFor ? 'bg-rose-50 border-rose-300' : 'bg-brand-50 border-brand-400')
-              : 'bg-slate-50 border-slate-200'
-          }">
-            <div class="flex items-center gap-2.5">
-              <input type="checkbox" ${isSelected ? 'checked' : ''} data-crew-id="${c.id}" class="crew-checkbox w-4 h-4 accent-brand-600 rounded" />
-              <div>
-                <p class="text-xs font-semibold text-slate-900">${c.name}</p>
-                <p class="text-[10px] text-slate-500">${c.role} • ${fmtPKR(c.rate)}</p>
-              </div>
-            </div>
-            ${bookedFor ? `<span class="text-[9px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">Booked</span>` : `<span class="text-[9px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">Free</span>`}
-          </label>
-        `;
-      }).join('');
-
-      document.querySelectorAll('.crew-checkbox').forEach(cb => {
-        cb.addEventListener('change', (e) => {
-          const id = e.target.getAttribute('data-crew-id');
-          if (e.target.checked) state.selectedCrewIds.add(id);
-          else state.selectedCrewIds.delete(id);
-          renderCrewPicker();
-        });
-      });
-    }
-
-    // =========================================================
-    // RENDER TAB 3: CLIENT CASH FLOW LEDGER
-    // =========================================================
-    function renderLedger() {
-      const totalReceivables = state.data.events.reduce((s, ev) => s + Number(ev.packagePrice || 0), 0);
-      const totalCollected = state.data.ledger.reduce((s, p) => s + Number(p.amount || 0), 0);
-      const remainingDue = Math.max(0, totalReceivables - totalCollected);
-
-      // Estimate total crew payables for upcoming/active events
-      const crewPayables = state.data.events.reduce((sum, ev) => {
-        const evCrewCost = (ev.crewIds || []).reduce((cs, cid) => {
-          const m = state.data.crew.find(c => c.id === cid);
-          return cs + (m ? Number(m.rate || 0) : 0);
-        }, 0);
-        return sum + evCrewCost;
-      }, 0);
-
-      document.getElementById('kpiTotal').textContent = fmtPKR(totalReceivables);
-      document.getElementById('kpiCollected').textContent = fmtPKR(totalCollected);
-      document.getElementById('kpiRemaining').textContent = fmtPKR(remainingDue);
-      document.getElementById('kpiCrewPay').textContent = fmtPKR(crewPayables);
-
-      const filtered = state.data.events.filter(ev => {
-        const paid = getEventPaid(ev.id);
-        const due = Math.max(0, ev.packagePrice - paid);
-        if (state.ledgerFilter === 'Due') return due > 0;
-        if (state.ledgerFilter === 'Paid') return due === 0;
-        return true;
-      });
-
-      const list = document.getElementById('ledgerList');
-      list.innerHTML = filtered.map(ev => {
-        const paid = getEventPaid(ev.id);
-        const due = Math.max(0, ev.packagePrice - paid);
-        const pct = ev.packagePrice > 0 ? Math.min(100, Math.round((paid / ev.packagePrice) * 100)) : 0;
-        const lastPay = state.data.ledger.filter(p => p.eventId === ev.id).slice(-1)[0];
-
-        return `
-          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-2.5">
-            <div class="flex items-start justify-between">
-              <div>
-                <h3 class="text-sm font-bold text-slate-900">${ev.clientName}</h3>
-                <p class="text-[11px] text-slate-500">${ev.type} • ${ev.date}</p>
-              </div>
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${due === 0 ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">
-                ${due === 0 ? 'Paid' : 'Due'}
-              </span>
-            </div>
-
-            <div class="grid grid-cols-3 gap-2 text-center bg-slate-50 rounded-xl p-2 text-[11px]">
-              <div><p class="text-slate-400">Package</p><p class="font-bold text-slate-800">${(ev.packagePrice / 1000).toFixed(0)}k</p></div>
-              <div><p class="text-slate-400">Paid</p><p class="font-bold text-emerald-700">${(paid / 1000).toFixed(0)}k</p></div>
-              <div><p class="text-slate-400">Balance</p><p class="font-bold text-amber-700">${(due / 1000).toFixed(0)}k</p></div>
-            </div>
-
-            <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
-              <div class="h-full bg-emerald-500 rounded-full transition-all" style="width:${pct}%"></div>
-            </div>
-
-            <div class="flex items-center justify-between pt-1">
-              <span class="text-[10px] text-slate-500">${lastPay ? `Last: ${lastPay.method} (${lastPay.date})` : 'No payments yet'}</span>
-              ${due > 0 ? `<button onclick="openPaymentModal('${ev.id}')" class="px-3 py-1.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-[11px] font-semibold active:scale-95 transition">+ Record Payment</button>` : `<span class="text-[11px] font-semibold text-emerald-600">Settled ✓</span>`}
+            <div style="text-align:right;font-size:12px;">
+              <div style="color:var(--muted);">Net Given</div>
+              <strong style="color:${net > 0 ? 'var(--danger)' : 'var(--success)'};">${fmt(net)}</strong>
             </div>
           </div>
-        `;
-      }).join('');
-    }
-
-    // Open payment modal
-    window.openPaymentModal = function(eventId) {
-      const ev = state.data.events.find(e => e.id === eventId);
-      if (!ev) return;
-      const due = Math.max(0, ev.packagePrice - getEventPaid(ev.id));
-      document.getElementById('payEventId').value = ev.id;
-      document.getElementById('payModalClient').textContent = `${ev.clientName} • ${ev.type}`;
-      document.getElementById('payModalDue').textContent = fmtPKR(due);
-      document.getElementById('payAmount').value = due;
-      document.getElementById('payDate').value = new Date().toISOString().split('T')[0];
-      openModal('paymentModal');
-    };
-
-    // =========================================================
-    // RENDER TAB 4: CREW DIRECTORY
-    // =========================================================
-    function renderCrewDirectory() {
-      const list = document.getElementById('crewDirectoryList');
-      const filtered = state.data.crew.filter(c => state.crewRoleFilter === 'All' || c.role === state.crewRoleFilter);
-
-      list.innerHTML = filtered.map(c => {
-        const bookings = state.data.events.filter(ev => (ev.crewIds || []).includes(c.id) && ev.status !== 'Completed').length;
-        const initials = c.name.split(' ').map(w => w[0]).join('').slice(0, 2);
-        return `
-          <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm flex items-center justify-between gap-3">
-            <div class="flex items-center gap-3">
-              <div class="w-10 h-10 rounded-full bg-brand-100 text-brand-700 font-bold text-xs flex items-center justify-center shrink-0">${initials}</div>
-              <div>
-                <h3 class="text-sm font-bold text-slate-900 leading-tight">${c.name}</h3>
-                <p class="text-[11px] text-slate-500">${c.role} • ${fmtPKR(c.rate)}/event</p>
-                <div class="flex items-center gap-2 mt-1">
-                  <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">${bookings} upcoming</span>
-                  <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded ${c.payoutStatus === 'Paid' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}">${c.payoutStatus}</span>
-                </div>
-              </div>
+          <div class="meta">📞 ${m.phone || '—'} · Given: ${fmt(given)} · Taken: ${fmt(recv)}</div>
+          <div class="card-foot">
+            <div class="btn-row">
+              <button class="btn primary" onclick="openCrewCashModal('${m.id}')">💸 Give / Take Cash</button>
+              <button class="btn" onclick="openCrewModal('${m.id}')">✏️ Edit</button>
+              <button class="btn danger" onclick="deleteCrew('${m.id}')">Remove</button>
             </div>
-            <a href="tel:${c.phone}" class="p-2.5 rounded-xl bg-emerald-50 text-emerald-700 hover:bg-emerald-100 active:scale-95 transition shrink-0" aria-label="Call ${c.name}">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 002.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 01-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 00-1.091-.852H4.5A2.25 2.25 0 002.25 4.5v2.25z"></path>
-              </svg>
-            </a>
           </div>
-        `;
-      }).join('');
+        </div>
+      `;
+    }).join('') || '<div class="card">No crew members yet.</div>';
+  }
+
+  function openCrewModal(id = '') {
+    document.getElementById('crId').value = id;
+    if (id) {
+      const m = db.crew.find(c => c.id === id);
+      document.getElementById('crewModalTitle').textContent = 'Edit Crew Member';
+      document.getElementById('crName').value = m.name || '';
+      document.getElementById('crRole').value = m.role || '';
+      document.getElementById('crRate').value = m.rate || 0;
+      document.getElementById('crPhone').value = m.phone || '';
+    } else {
+      document.getElementById('crewModalTitle').textContent = 'Add Crew Member';
+      ['crName','crRole','crRate','crPhone'].forEach(k => document.getElementById(k).value = '');
     }
+    document.getElementById('modalCrew').classList.add('open');
+  }
 
-    // =========================================================
-    // GOOGLE APPS SCRIPT API ADAPTER
-    // =========================================================
-    async function postToGAS(payload) {
-      if (!GAS_WEB_APP_URL) return { ok: true, demo: true };
-      try {
-        const res = await fetch(GAS_WEB_APP_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(payload)
-        });
-        return await res.json();
-      } catch (err) {
-        console.error('GAS POST Error:', err);
-        showToast('Network error syncing to Sheets; saved locally', true);
-        return { ok: false };
-      }
+  async function saveCrewMember() {
+    const id = document.getElementById('crId').value;
+    const name = document.getElementById('crName').value.trim();
+    const role = document.getElementById('crRole').value.trim() || 'Photographer';
+    const rate = Number(document.getElementById('crRate').value || 0);
+    const phone = document.getElementById('crPhone').value.trim();
+    if (!name) { toast('Name is required'); return; }
+    if (id) {
+      const idx = db.crew.findIndex(c => c.id === id);
+      if (idx > -1) db.crew[idx] = { ...db.crew[idx], name, role, rate, phone };
+      await postToGAS({ action: 'updateCrew', memberId: id, name, role, rate, phone });
+      toast('Crew updated');
+    } else {
+      const newId = 'TM-' + Date.now().toString().slice(-5);
+      db.crew.push({ id: newId, name, role, rate, phone });
+      await postToGAS({ action: 'addCrew', id: newId, name, role, rate, phone });
+      toast('Crew added');
     }
+    saveLocal();
+    closeModal('modalCrew');
+    renderCrew();
+  }
 
-    // =========================================================
-    // EVENT LISTENERS & NAVIGATION
-    // =========================================================
-    const TAB_TITLES = {
-      events: 'Events',
-      add: 'Add Booking',
-      ledger: 'Cash Flow Ledger',
-      crew: 'Crew Directory'
-    };
+  async function deleteCrew(id) {
+    if (!confirm('Remove this crew member from the directory?')) return;
+    db.crew = db.crew.filter(c => c.id !== id);
+    saveLocal();
+    await postToGAS({ action: 'deleteCrew', memberId: id });
+    renderCrew();
+    toast('Crew member removed');
+  }
 
-    document.querySelectorAll('.nav-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const tab = btn.dataset.tab;
-        document.querySelectorAll('.tab-view').forEach(s => s.classList.remove('active'));
-        document.getElementById(`tab-${tab}`).classList.add('active');
-        document.getElementById('headerTitle').textContent = TAB_TITLES[tab];
+  function openCrewCashModal(memberId) {
+    const m = db.crew.find(c => c.id === memberId);
+    if (!m) return;
+    document.getElementById('ccMemberId').value = m.id;
+    document.getElementById('ccMemberName').value = m.name;
+    document.getElementById('crewCashTitle').textContent = 'Cash Flow: ' + m.name;
+    document.getElementById('ccAmount').value = '';
+    document.getElementById('ccDate').value = today();
+    document.getElementById('ccNotes').value = '';
+    renderCrewCashHistory(m.id);
+    document.getElementById('modalCrewCash').classList.add('open');
+  }
 
-        document.querySelectorAll('.nav-btn').forEach(b => {
-          b.classList.remove('text-brand-600', 'font-semibold');
-          b.classList.add('text-slate-400', 'font-medium');
-        });
-        btn.classList.add('text-brand-600', 'font-semibold');
-        btn.classList.remove('text-slate-400', 'font-medium');
+  function renderCrewCashHistory(memberId) {
+    const items = db.crewLedger.filter(cl => cl.memberId === memberId).slice().reverse();
+    document.getElementById('crewCashHistory').innerHTML = items.map(t => `
+      <div class="tx-item">
+        <div>
+          <strong>${t.type}</strong> · ${t.method}<br/>
+          <span class="meta">${t.date} ${t.notes ? '· ' + t.notes : ''}</span>
+        </div>
+        <div class="${t.type === 'Given' ? 'tx-given' : 'tx-recv'}">
+          ${t.type === 'Given' ? '-' : '+'} ${fmt(t.amount)}
+        </div>
+      </div>
+    `).join('') || '<div class="meta">No cash entries yet.</div>';
+  }
 
-        if (tab === 'events') renderEvents();
-        if (tab === 'add') renderCrewPicker();
-        if (tab === 'ledger') renderLedger();
-        if (tab === 'crew') renderCrewDirectory();
-      });
-    });
+  async function saveCrewCash() {
+    const memberId = document.getElementById('ccMemberId').value;
+    const memberName = document.getElementById('ccMemberName').value;
+    const type = document.getElementById('ccType').value;
+    const amount = Number(document.getElementById('ccAmount').value || 0);
+    const date = document.getElementById('ccDate').value || today();
+    const method = document.getElementById('ccMethod').value;
+    const notes = document.getElementById('ccNotes').value.trim();
+    if (amount <= 0) { toast('Enter a valid amount'); return; }
+    db.crewLedger.push({ id: 'CL-' + Date.now().toString().slice(-6), memberId, memberName, date, type, amount, method, notes });
+    saveLocal();
+    await postToGAS({ action: 'addCrewCash', memberId, memberName, date, type, amount, method, notes });
+    renderCrewCashHistory(memberId);
+    renderCrew();
+    document.getElementById('ccAmount').value = '';
+    document.getElementById('ccNotes').value = '';
+    toast('Cash entry saved');
+  }
 
-    // Search & Filters
-    document.getElementById('eventSearch').addEventListener('input', (e) => {
-      state.eventSearch = e.target.value;
-      renderEvents();
-    });
+  function openSettings() {
+    document.getElementById('gasUrlInput').value = gasUrl;
+    document.getElementById('modalSettings').classList.add('open');
+  }
 
-    document.querySelectorAll('.status-chip').forEach(chip => {
-      chip.addEventListener('click', () => {
-        state.eventStatusFilter = chip.dataset.status;
-        document.querySelectorAll('.status-chip').forEach(c => {
-          c.className = 'status-chip px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-600 whitespace-nowrap';
-        });
-        chip.className = 'status-chip px-3 py-1.5 rounded-full text-xs font-semibold bg-brand-600 text-white whitespace-nowrap';
-        renderEvents();
-      });
-    });
+  function connectGAS() {
+    gasUrl = document.getElementById('gasUrlInput').value.trim();
+    localStorage.setItem(URL_KEY, gasUrl);
+    updateBadge();
+    closeModal('modalSettings');
+    if (gasUrl) syncFromGAS(true);
+    else toast('Switched to Demo Mode');
+  }
 
-    document.querySelectorAll('.ledger-chip').forEach(chip => {
-      chip.addEventListener('click', () => {
-        state.ledgerFilter = chip.dataset.filter;
-        document.querySelectorAll('.ledger-chip').forEach(c => {
-          c.className = 'ledger-chip px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-600 whitespace-nowrap';
-        });
-        chip.className = 'ledger-chip px-3 py-1.5 rounded-full text-xs font-semibold bg-brand-600 text-white whitespace-nowrap';
-        renderLedger();
-      });
-    });
+  function clearDemoData() {
+    if (!confirm('Reset local demo data?')) return;
+    db = JSON.parse(JSON.stringify(DEFAULT_DATA));
+    saveLocal();
+    renderAll();
+    closeModal('modalSettings');
+    toast('Demo data reset');
+  }
 
-    document.querySelectorAll('.role-chip').forEach(chip => {
-      chip.addEventListener('click', () => {
-        state.crewRoleFilter = chip.dataset.role;
-        document.querySelectorAll('.role-chip').forEach(c => {
-          c.className = 'role-chip px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-600 whitespace-nowrap';
-        });
-        chip.className = 'role-chip px-3 py-1.5 rounded-full text-xs font-semibold bg-brand-600 text-white whitespace-nowrap';
-        renderCrewDirectory();
-      });
-    });
+  function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+  function renderAll() { updateBadge(); renderEvents(); renderLedger(); renderCrew(); }
 
-    // Real-time conflict check on date change
-    document.getElementById('bDate').addEventListener('change', renderCrewPicker);
-
-    // Submit New Booking
-    document.getElementById('bookingForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const newEvent = {
-        id: 'EV-' + Math.floor(200 + Math.random() * 800),
-        clientName: document.getElementById('bClientName').value.trim(),
-        phone: document.getElementById('bPhone').value.trim(),
-        type: document.getElementById('bType').value,
-        venue: document.getElementById('bVenue').value.trim(),
-        date: document.getElementById('bDate').value,
-        time: document.getElementById('bTime').value,
-        packagePrice: Number(document.getElementById('bPackage').value || 0),
-        advancePaid: Number(document.getElementById('bAdvance').value || 0),
-        method: document.getElementById('bMethod').value,
-        status: document.getElementById('bStatus').value,
-        notes: document.getElementById('bNotes').value.trim(),
-        crewIds: Array.from(state.selectedCrewIds)
-      };
-
-      state.data.events.push(newEvent);
-      if (newEvent.advancePaid > 0) {
-        state.data.ledger.push({
-          id: 'PAY-' + Date.now(),
-          eventId: newEvent.id,
-          date: new Date().toISOString().split('T')[0],
-          amount: newEvent.advancePaid,
-          method: newEvent.method,
-          note: 'Advance'
-        });
-      }
-      saveDemoData();
-      await postToGAS({ action: 'createEvent', event: newEvent });
-
-      e.target.reset();
-      state.selectedCrewIds.clear();
-      document.getElementById('bDate').value = new Date().toISOString().split('T')[0];
-      showToast('Event booking saved!');
-      document.querySelector('[data-tab="events"]').click();
-    });
-
-    // Submit Payment Installment
-    document.getElementById('paymentForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const payment = {
-        id: 'PAY-' + Date.now(),
-        eventId: document.getElementById('payEventId').value,
-        amount: Number(document.getElementById('payAmount').value || 0),
-        method: document.getElementById('payMethod').value,
-        date: document.getElementById('payDate').value || new Date().toISOString().split('T')[0],
-        note: 'Installment'
-      };
-      state.data.ledger.push(payment);
-      saveDemoData();
-      await postToGAS({ action: 'recordPayment', payment });
-      closeModal('paymentModal');
-      renderLedger();
-      showToast(`Recorded ${fmtPKR(payment.amount)}`);
-    });
-
-    // Settings Modal
-    document.getElementById('openSettingsBtn').addEventListener('click', () => {
-      document.getElementById('gasUrlInput').value = GAS_WEB_APP_URL;
-      openModal('settingsModal');
-    });
-
-    document.getElementById('saveGasUrlBtn').addEventListener('click', () => {
-      GAS_WEB_APP_URL = document.getElementById('gasUrlInput').value.trim();
-      localStorage.setItem('eventpro_gas_url', GAS_WEB_APP_URL);
-      updateModeUI();
-      closeModal('settingsModal');
-      showToast(GAS_WEB_APP_URL ? 'Connected to Apps Script URL' : 'Switched to Demo Mode');
-    });
-
-    document.getElementById('resetDemoBtn').addEventListener('click', () => {
-      localStorage.removeItem(STORAGE_KEY);
-      state.data = structuredClone(DEFAULT_DATA);
-      renderEvents();
-      renderLedger();
-      renderCrewDirectory();
-      closeModal('settingsModal');
-      showToast('Demo data reset');
-    });
-
-    // Copy Apps Script code using execCommand fallback
-    document.getElementById('copyGasCodeBtn').addEventListener('click', () => {
-      const code = document.getElementById('gasCodeBlock').innerText;
-      const ta = document.createElement('textarea');
-      ta.value = code;
-      document.body.appendChild(ta);
-      ta.select();
-      try {
-        document.execCommand('copy');
-        showToast('Code.gs copied to clipboard');
-      } catch (e) {
-        showToast('Could not copy automatically', true);
-      }
-      document.body.removeChild(ta);
-    });
-
-    // Initialize App
-    window.addEventListener('load', () => {
-      document.getElementById('bDate').value = new Date().toISOString().split('T')[0];
-      updateModeUI();
-      renderEvents();
-      renderCrewPicker();
-      renderLedger();
-      renderCrewDirectory();
-    });
-  </script>
+  renderAll();
+  if (gasUrl) syncFromGAS(false);
+</script>
 </body>
 </html>
