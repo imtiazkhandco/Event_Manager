@@ -30,7 +30,7 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding-bottom: calc(78px + env(safe-area-inset-bottom));
+      padding-bottom: calc(80px + env(safe-area-inset-bottom));
     }
     header {
       position: sticky; top: 0; z-index: 20;
@@ -54,14 +54,32 @@
     }
     .badge.live { background: var(--success-bg); color: var(--success); }
     .badge.demo { background: var(--warning-bg); color: var(--warning); }
+    .badge.role { background: var(--primary-light); color: var(--primary); margin-left: 4px; }
     .icon-btn {
-      width: 38px; height: 38px; border-radius: 10px;
+      width: 36px; height: 36px; border-radius: 10px;
       border: 1px solid var(--border); background: #fff;
-      display: grid; place-items: center; cursor: pointer; font-size: 17px;
+      display: grid; place-items: center; cursor: pointer; font-size: 16px;
     }
     main { max-width: 600px; margin: 0 auto; padding: 14px 14px 24px; }
     .tab-view { display: none; }
     .tab-view.active { display: block; }
+
+    /* Login Overlay */
+    #loginScreen {
+      position: fixed; inset: 0; z-index: 80;
+      background: linear-gradient(160deg, #4f46e5 0%, #1e1b4b 100%);
+      display: flex; align-items: center; justify-content: center; padding: 20px;
+    }
+    .login-card {
+      width: 100%; max-width: 380px; background: #fff;
+      border-radius: 24px; padding: 28px 22px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.25);
+    }
+    .login-logo {
+      width: 56px; height: 56px; border-radius: 16px;
+      background: var(--primary-light); color: var(--primary);
+      display: grid; place-items: center; font-size: 26px; margin: 0 auto 12px;
+    }
 
     /* Search & Chips */
     .search-box {
@@ -90,10 +108,10 @@
       font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 99px;
       border: 1px solid transparent; white-space: nowrap;
     }
-    .status-Confirmed { background: var(--success-bg); color: var(--success); border-color: #a7f3d0; }
+    .status-Confirmed, .status-TRUE { background: var(--success-bg); color: var(--success); border-color: #a7f3d0; }
     .status-Tentative { background: var(--warning-bg); color: var(--warning); border-color: #fde68a; }
     .status-Completed { background: #f1f5f9; color: #475569; border-color: #cbd5e1; }
-    .status-Cancelled { background: var(--danger-bg); color: var(--danger); border-color: #fecaca; }
+    .status-Cancelled, .status-FALSE { background: var(--danger-bg); color: var(--danger); border-color: #fecaca; }
 
     .meta { font-size: 13px; color: var(--muted); margin: 3px 0; }
     .crew-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
@@ -120,9 +138,7 @@
 
     /* KPI Grid */
     .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
-    .kpi {
-      background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 12px;
-    }
+    .kpi { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 12px; }
     .kpi-label { font-size: 12px; color: var(--muted); font-weight: 600; }
     .kpi-val { font-size: 18px; font-weight: 800; margin-top: 4px; }
     .progress { height: 7px; background: #e2e8f0; border-radius: 99px; overflow: hidden; margin: 8px 0; }
@@ -130,7 +146,7 @@
 
     /* Forms */
     label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin: 10px 0 4px; }
-    input, select, textarea {
+    input, select {
       width: 100%; padding: 10px 12px; border-radius: 10px;
       border: 1px solid var(--border); font-size: 14px; background: #fff; outline: none;
     }
@@ -147,11 +163,11 @@
     nav.bottom-nav {
       position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
       background: #fff; border-top: 1px solid var(--border);
-      display: grid; grid-template-columns: repeat(4, 1fr);
+      display: flex; justify-content: space-around;
       padding: 6px 0 calc(6px + env(safe-area-inset-bottom));
     }
     .nav-btn {
-      border: none; background: none; display: flex; flex-direction: column;
+      flex: 1; border: none; background: none; display: flex; flex-direction: column;
       align-items: center; gap: 2px; font-size: 11px; font-weight: 600;
       color: var(--muted); cursor: pointer; padding: 4px 0;
     }
@@ -160,7 +176,7 @@
 
     /* Modal */
     .modal-bg {
-      position: fixed; inset: 0; z-index: 50; background: rgba(15,23,42,0.45);
+      position: fixed; inset: 0; z-index: 90; background: rgba(15,23,42,0.45);
       display: none; align-items: flex-end; justify-content: center;
     }
     .modal-bg.open { display: flex; }
@@ -173,7 +189,7 @@
     .toast {
       position: fixed; top: 16px; left: 50%; transform: translateX(-50%);
       background: #0f172a; color: #fff; padding: 10px 16px; border-radius: 99px;
-      font-size: 13px; font-weight: 600; z-index: 100; display: none;
+      font-size: 13px; font-weight: 600; z-index: 120; display: none;
     }
     .tx-item {
       display: flex; justify-content: space-between; align-items: center;
@@ -185,23 +201,45 @@
 </head>
 <body>
 
+<!-- LOGIN SCREEN -->
+<div id="loginScreen">
+  <div class="login-card">
+    <div class="login-logo">📅</div>
+    <h2 style="text-align:center;margin:0 0 4px;">EventPro Login</h2>
+    <p style="text-align:center;font-size:13px;color:var(--muted);margin:0 0 18px;">Sign in with your account & PIN</p>
+    <label>Username / Phone</label>
+    <input id="loginUser" placeholder="e.g. ceo, admin, or crew username" autocomplete="username" />
+    <label>PIN</label>
+    <input id="loginPin" type="password" inputmode="numeric" placeholder="••••" />
+    <button class="btn primary full" style="margin-top:16px;" onclick="doLogin()">Sign In</button>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;">
+      <span id="loginModeHint" class="badge demo">DEMO MODE</span>
+      <button class="btn" onclick="openSettings()">⚙️ Sheet URL</button>
+    </div>
+  </div>
+</div>
+
 <header>
   <div class="brand">
     <div class="brand-icon">📅</div>
     <div>
       <h1 id="pageTitle">Events</h1>
-      <div id="modeBadge" class="badge demo">● DEMO MODE · LocalStorage</div>
+      <div style="display:flex;align-items:center;flex-wrap:wrap;">
+        <span id="modeBadge" class="badge demo">● DEMO</span>
+        <span id="roleBadge" class="badge role">ROLE</span>
+      </div>
     </div>
   </div>
-  <div style="display:flex;gap:8px;">
-    <button class="icon-btn" onclick="syncFromGAS(true)" title="Refresh">🔄</button>
-    <button class="icon-btn" onclick="openSettings()" title="Settings">⚙️</button>
+  <div style="display:flex;gap:6px;">
+    <button class="icon-btn" onclick="syncFromGAS(true)" title="Sync">🔄</button>
+    <button class="icon-btn" id="hdrSettingsBtn" onclick="openSettings()" title="Settings">⚙️</button>
+    <button class="icon-btn" onclick="doLogout()" title="Logout">🚪</button>
   </div>
 </header>
 
 <main>
-  <!-- EVENTS TAB -->
-  <section id="tab-events" class="tab-view active">
+  <!-- EVENTS TAB (CEO / ADMIN) -->
+  <section id="tab-events" class="tab-view">
     <input id="eventSearch" class="search-box" placeholder="Search client, venue, event type..." oninput="renderEvents()" />
     <div class="chips" id="statusChips">
       <button class="chip active" onclick="setStatusFilter('All', this)">All</button>
@@ -213,7 +251,7 @@
     <div id="eventsList"></div>
   </section>
 
-  <!-- ADD / EDIT EVENT TAB -->
+  <!-- ADD / EDIT EVENT TAB (CEO / ADMIN) -->
   <section id="tab-add" class="tab-view">
     <div class="card">
       <h2 id="eventFormTitle" style="margin:0 0 8px;font-size:17px;">New Event Booking</h2>
@@ -221,32 +259,17 @@
       <label>Client Name *</label>
       <input id="evClient" placeholder="e.g. Sana Wedding" />
       <div class="grid-2">
-        <div>
-          <label>Phone</label>
-          <input id="evPhone" placeholder="0300-1234567" />
-        </div>
-        <div>
-          <label>Event Type</label>
-          <input id="evType" placeholder="Mehndi / Barat / Walima" />
-        </div>
+        <div><label>Phone</label><input id="evPhone" placeholder="0300-1234567" /></div>
+        <div><label>Event Type</label><input id="evType" placeholder="Mehndi / Barat / Walima" /></div>
       </div>
       <label>Venue</label>
       <input id="evVenue" placeholder="Serena Hotel, Islamabad" />
       <div class="grid-2">
-        <div>
-          <label>Date *</label>
-          <input id="evDate" type="date" onchange="renderCrewPicker()" />
-        </div>
-        <div>
-          <label>Time</label>
-          <input id="evTime" type="time" value="18:00" />
-        </div>
+        <div><label>Date *</label><input id="evDate" type="date" onchange="renderCrewPicker()" /></div>
+        <div><label>Time</label><input id="evTime" type="time" value="18:00" /></div>
       </div>
       <div class="grid-2">
-        <div>
-          <label>Package Price (PKR) *</label>
-          <input id="evPrice" type="number" placeholder="150000" />
-        </div>
+        <div><label>Package Price (PKR) *</label><input id="evPrice" type="number" placeholder="150000" /></div>
         <div>
           <label>Status</label>
           <select id="evStatus">
@@ -258,18 +281,10 @@
         </div>
       </div>
       <div id="advanceFields" class="grid-2">
-        <div>
-          <label>Initial Advance (PKR)</label>
-          <input id="evAdvance" type="number" placeholder="0" />
-        </div>
+        <div><label>Initial Advance (PKR)</label><input id="evAdvance" type="number" placeholder="0" /></div>
         <div>
           <label>Payment Method</label>
-          <select id="evPayMethod">
-            <option>Cash</option>
-            <option>Bank Transfer</option>
-            <option>JazzCash</option>
-            <option>EasyPaisa</option>
-          </select>
+          <select id="evPayMethod"><option>Cash</option><option>Bank Transfer</option><option>JazzCash</option><option>EasyPaisa</option></select>
         </div>
       </div>
       <label>Assign Crew (conflicts highlighted)</label>
@@ -281,54 +296,69 @@
     </div>
   </section>
 
-  <!-- CLIENT LEDGER TAB -->
+  <!-- CLIENT LEDGER TAB (CEO / ADMIN) -->
   <section id="tab-ledger" class="tab-view">
     <div class="kpi-grid">
-      <div class="kpi">
-        <div class="kpi-label">Total Receivable</div>
-        <div class="kpi-val" id="kpiTotal">PKR 0</div>
-      </div>
-      <div class="kpi">
-        <div class="kpi-label">Collected</div>
-        <div class="kpi-val" style="color:var(--success);" id="kpiCollected">PKR 0</div>
-      </div>
-      <div class="kpi" style="grid-column:span 2;">
-        <div class="kpi-label">Remaining Balance Due</div>
-        <div class="kpi-val" style="color:var(--danger);" id="kpiDue">PKR 0</div>
-      </div>
+      <div class="kpi"><div class="kpi-label">Total Receivable</div><div class="kpi-val" id="kpiTotal">PKR 0</div></div>
+      <div class="kpi"><div class="kpi-label">Collected</div><div class="kpi-val" style="color:var(--success);" id="kpiCollected">PKR 0</div></div>
+      <div class="kpi" style="grid-column:span 2;"><div class="kpi-label">Remaining Balance Due</div><div class="kpi-val" style="color:var(--danger);" id="kpiDue">PKR 0</div></div>
     </div>
     <div id="ledgerList"></div>
   </section>
 
-  <!-- CREW TAB -->
+  <!-- CREW TAB (CEO / ADMIN) -->
   <section id="tab-crew" class="tab-view">
     <div class="kpi-grid">
-      <div class="kpi">
-        <div class="kpi-label">Cash Given to Crew</div>
-        <div class="kpi-val" style="color:var(--danger);" id="kpiCrewGiven">PKR 0</div>
-      </div>
-      <div class="kpi">
-        <div class="kpi-label">Cash Taken / Returned</div>
-        <div class="kpi-val" style="color:var(--success);" id="kpiCrewRecv">PKR 0</div>
-      </div>
+      <div class="kpi"><div class="kpi-label">Cash Given to Crew</div><div class="kpi-val" style="color:var(--danger);" id="kpiCrewGiven">PKR 0</div></div>
+      <div class="kpi"><div class="kpi-label">Cash Taken / Returned</div><div class="kpi-val" style="color:var(--success);" id="kpiCrewRecv">PKR 0</div></div>
     </div>
     <button class="btn primary full" style="margin-bottom:12px;" onclick="openCrewModal()">+ Add New Crew Member</button>
     <div id="crewList"></div>
   </section>
+
+  <!-- CEO USERS MANAGEMENT TAB -->
+  <section id="tab-users" class="tab-view">
+    <button class="btn primary full" style="margin-bottom:12px;" onclick="openUserModal()">+ Create User Login & Role</button>
+    <div id="usersList"></div>
+  </section>
+
+  <!-- CREW ONLY: MY EVENTS -->
+  <section id="tab-myevents" class="tab-view">
+    <div id="myEventsList"></div>
+  </section>
+
+  <!-- CREW ONLY: MY CASH FLOW -->
+  <section id="tab-mycash" class="tab-view">
+    <div class="kpi-grid">
+      <div class="kpi"><div class="kpi-label">Total Given to Me</div><div class="kpi-val" style="color:var(--danger);" id="myKpiGiven">PKR 0</div></div>
+      <div class="kpi"><div class="kpi-label">Total Returned</div><div class="kpi-val" style="color:var(--success);" id="myKpiRecv">PKR 0</div></div>
+    </div>
+    <div class="card" id="myCashList"></div>
+  </section>
+
+  <!-- CREW ONLY: MONTHLY REPORT -->
+  <section id="tab-myreport" class="tab-view">
+    <div class="card">
+      <label style="margin-top:0;">Select Month</label>
+      <input id="reportMonth" type="month" onchange="renderMyReport()" />
+    </div>
+    <div class="kpi-grid">
+      <div class="kpi"><div class="kpi-label">Events Worked</div><div class="kpi-val" id="repEvents">0</div></div>
+      <div class="kpi"><div class="kpi-label">Fee Earned</div><div class="kpi-val" id="repEarned">PKR 0</div></div>
+      <div class="kpi"><div class="kpi-label">Cash Received</div><div class="kpi-val" style="color:var(--success);" id="repGiven">PKR 0</div></div>
+      <div class="kpi"><div class="kpi-label">Pending Balance</div><div class="kpi-val" style="color:var(--primary);" id="repBalance">PKR 0</div></div>
+    </div>
+    <div id="repEventsList"></div>
+  </section>
 </main>
 
-<nav class="bottom-nav">
-  <button class="nav-btn active" data-tab="events" onclick="switchTab('events')"><span class="ico">📅</span>Events</button>
-  <button class="nav-btn" data-tab="add" onclick="switchTab('add')"><span class="ico">➕</span>Add/Edit</button>
-  <button class="nav-btn" data-tab="ledger" onclick="switchTab('ledger')"><span class="ico">💳</span>Ledger</button>
-  <button class="nav-btn" data-tab="crew" onclick="switchTab('crew')"><span class="ico">👥</span>Crew</button>
-</nav>
+<nav class="bottom-nav" id="bottomNav"></nav>
 
 <!-- MODAL: SETTINGS -->
 <div id="modalSettings" class="modal-bg">
   <div class="modal">
     <div class="modal-head">
-      <h2>Settings & Google Sheets</h2>
+      <h2>Google Sheets Connection</h2>
       <button class="icon-btn" onclick="closeModal('modalSettings')">✕</button>
     </div>
     <label>Google Apps Script Web App URL (/exec)</label>
@@ -337,28 +367,21 @@
       <button class="btn primary full" onclick="connectGAS()">Connect Live</button>
       <button class="btn" onclick="clearDemoData()">Reset Demo</button>
     </div>
-    <p style="font-size:12px;color:var(--muted);margin-top:10px;">Leave blank to stay in offline Demo Mode (localStorage).</p>
   </div>
 </div>
 
 <!-- MODAL: RECORD CLIENT PAYMENT -->
 <div id="modalPay" class="modal-bg">
   <div class="modal">
-    <div class="modal-head">
-      <h2>Record Client Payment</h2>
-      <button class="icon-btn" onclick="closeModal('modalPay')">✕</button>
-    </div>
-    <input type="hidden" id="payEventId" />
-    <input type="hidden" id="payClient" />
+    <div class="modal-head"><h2>Record Client Payment</h2><button class="icon-btn" onclick="closeModal('modalPay')">✕</button></div>
+    <input type="hidden" id="payEventId" /><input type="hidden" id="payClient" />
     <div id="payHeader" style="font-weight:700;margin-bottom:8px;"></div>
     <div class="grid-2">
       <div><label>Amount (PKR) *</label><input id="payAmount" type="number" /></div>
       <div><label>Date</label><input id="payDate" type="date" /></div>
     </div>
     <label>Method</label>
-    <select id="payMethod">
-      <option>Cash</option><option>Bank Transfer</option><option>JazzCash</option><option>EasyPaisa</option>
-    </select>
+    <select id="payMethod"><option>Cash</option><option>Bank Transfer</option><option>JazzCash</option><option>EasyPaisa</option></select>
     <label>Notes</label>
     <input id="payNotes" placeholder="Installment / Final settlement" />
     <button class="btn success full" style="margin-top:14px;" onclick="submitClientPayment()">Save Payment</button>
@@ -368,169 +391,241 @@
 <!-- MODAL: ADD / EDIT CREW MEMBER -->
 <div id="modalCrew" class="modal-bg">
   <div class="modal">
-    <div class="modal-head">
-      <h2 id="crewModalTitle">Add Crew Member</h2>
-      <button class="icon-btn" onclick="closeModal('modalCrew')">✕</button>
-    </div>
+    <div class="modal-head"><h2 id="crewModalTitle">Add Crew Member</h2><button class="icon-btn" onclick="closeModal('modalCrew')">✕</button></div>
     <input type="hidden" id="crId" />
-    <label>Name *</label>
-    <input id="crName" placeholder="e.g. Bilal Ahmed" />
+    <label>Name *</label><input id="crName" placeholder="e.g. Bilal Ahmed" />
     <div class="grid-2">
       <div><label>Role</label><input id="crRole" placeholder="Photographer / Videographer" /></div>
       <div><label>Default Rate (PKR)</label><input id="crRate" type="number" placeholder="15000" /></div>
     </div>
-    <label>Phone</label>
-    <input id="crPhone" placeholder="0300-1234567" />
+    <label>Phone</label><input id="crPhone" placeholder="0300-1234567" />
     <button class="btn primary full" style="margin-top:14px;" onclick="saveCrewMember()">Save Crew Member</button>
   </div>
 </div>
 
-<!-- MODAL: CREW CASH FLOW (GIVE / TAKE) -->
+<!-- MODAL: CREW CASH FLOW -->
 <div id="modalCrewCash" class="modal-bg">
   <div class="modal">
-    <div class="modal-head">
-      <h2 id="crewCashTitle">Crew Cash Flow</h2>
-      <button class="icon-btn" onclick="closeModal('modalCrewCash')">✕</button>
-    </div>
-    <input type="hidden" id="ccMemberId" />
-    <input type="hidden" id="ccMemberName" />
+    <div class="modal-head"><h2 id="crewCashTitle">Crew Cash Flow</h2><button class="icon-btn" onclick="closeModal('modalCrewCash')">✕</button></div>
+    <input type="hidden" id="ccMemberId" /><input type="hidden" id="ccMemberName" />
     <div class="grid-2">
-      <div>
-        <label>Type</label>
-        <select id="ccType">
-          <option value="Given">Given (Paid to Crew)</option>
-          <option value="Received">Received (Taken Back)</option>
-        </select>
-      </div>
-      <div>
-        <label>Amount (PKR) *</label>
-        <input id="ccAmount" type="number" placeholder="5000" />
-      </div>
+      <div><label>Type</label><select id="ccType"><option value="Given">Given (Paid to Crew)</option><option value="Received">Received (Taken Back)</option></select></div>
+      <div><label>Amount (PKR) *</label><input id="ccAmount" type="number" placeholder="5000" /></div>
     </div>
     <div class="grid-2">
       <div><label>Date</label><input id="ccDate" type="date" /></div>
-      <div>
-        <label>Method</label>
-        <select id="ccMethod">
-          <option>Cash</option><option>Bank Transfer</option><option>JazzCash</option><option>EasyPaisa</option>
-        </select>
-      </div>
+      <div><label>Method</label><select id="ccMethod"><option>Cash</option><option>Bank Transfer</option><option>JazzCash</option><option>EasyPaisa</option></select></div>
     </div>
-    <label>Notes / Event Ref</label>
-    <input id="ccNotes" placeholder="Advance / Event payout / Returned" />
+    <label>Notes</label><input id="ccNotes" placeholder="Advance / Event payout / Returned" />
     <button class="btn primary full" style="margin-top:14px;" onclick="saveCrewCash()">Save Cash Entry</button>
     <h3 style="font-size:14px;margin:16px 0 6px;">Recent History</h3>
     <div id="crewCashHistory"></div>
   </div>
 </div>
 
+<!-- MODAL: CEO CREATE / EDIT USER -->
+<div id="modalUser" class="modal-bg">
+  <div class="modal">
+    <div class="modal-head"><h2 id="userModalTitle">Create User Login</h2><button class="icon-btn" onclick="closeModal('modalUser')">✕</button></div>
+    <label>Username / Phone *</label><input id="uUsername" placeholder="e.g. ali or 0301-1234567" />
+    <div class="grid-2">
+      <div><label>PIN *</label><input id="uPin" placeholder="4-digit PIN" /></div>
+      <div>
+        <label>Role *</label>
+        <select id="uRole" onchange="toggleCrewLink()">
+          <option value="CREW">CREW</option>
+          <option value="ADMIN">ADMIN (Organizer)</option>
+          <option value="CEO">CEO (Full Control)</option>
+        </select>
+      </div>
+    </div>
+    <label>Full Name</label><input id="uName" placeholder="e.g. Ali Raza" />
+    <div id="uCrewWrap">
+      <label>Link to Crew Member (for CREW role)</label>
+      <select id="uMemberId"></select>
+    </div>
+    <label>Account Status</label>
+    <select id="uActive"><option value="TRUE">Active</option><option value="FALSE">Disabled</option></select>
+    <button class="btn primary full" style="margin-top:14px;" onclick="saveUserAccount()">Save User</button>
+  </div>
+</div>
+
 <div id="toast" class="toast"></div>
 
 <script>
-  const STORE_KEY = 'eventpro_v2_data';
+  const STORE_KEY = 'eventpro_v3_data';
   const URL_KEY = 'eventpro_gas_url';
+  const SESSION_KEY = 'eventpro_session';
   let statusFilter = 'All';
   let gasUrl = localStorage.getItem(URL_KEY) || '';
+  let currentUser = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
 
   const DEFAULT_DATA = {
     events: [
       { id: 'EVT-101', clientName: 'Dr. Salman Khurshid', phone: '0300-5551234', eventType: 'Barat / Wedding', venue: 'Serena Hotel, Islamabad', date: '2027-01-03', time: '19:00', packagePrice: 240000, status: 'Confirmed', crew: ['TM-1', 'TM-2'] },
-      { id: 'EVT-102', clientName: 'Kamran Siddiqui', phone: '0321-4449876', eventType: 'Walima', venue: 'Islamabad Club', date: '2026-12-22', time: '18:30', packagePrice: 175000, status: 'Completed', crew: ['TM-2'] }
+      { id: 'EVT-102', clientName: 'Kamran Siddiqui', phone: '0321-4449876', eventType: 'Walima', venue: 'Islamabad Club', date: '2026-12-22', time: '18:30', packagePrice: 175000, status: 'Completed', crew: ['TM-1'] }
     ],
     ledger: [
-      { id: 'PAY-1', eventId: 'EVT-101', clientName: 'Dr. Salman Khurshid', date: '2026-12-10', amount: 100000, method: 'Bank Transfer', notes: 'Advance' },
-      { id: 'PAY-2', eventId: 'EVT-102', clientName: 'Kamran Siddiqui', date: '2026-12-20', amount: 175000, method: 'Cash', notes: 'Full payment' }
+      { id: 'PAY-1', eventId: 'EVT-101', clientName: 'Dr. Salman Khurshid', date: '2026-12-10', amount: 100000, method: 'Bank Transfer', notes: 'Advance' }
     ],
     crew: [
       { id: 'TM-1', name: 'Hamza', role: 'Lead Photographer', phone: '0301-1112233', rate: 18000 },
-      { id: 'TM-2', name: 'Bilal', role: 'Videographer', phone: '0302-2223344', rate: 15000 },
-      { id: 'TM-3', name: 'Adeel', role: 'Drone Operator', phone: '0303-3334455', rate: 12000 }
+      { id: 'TM-2', name: 'Bilal', role: 'Videographer', phone: '0302-2223344', rate: 15000 }
+    ],
+    assignments: [
+      { eventId: 'EVT-101', memberId: 'TM-1', fee: 18000, date: '2027-01-03' },
+      { eventId: 'EVT-101', memberId: 'TM-2', fee: 15000, date: '2027-01-03' },
+      { eventId: 'EVT-102', memberId: 'TM-1', fee: 18000, date: '2026-12-22' }
     ],
     crewLedger: [
-      { id: 'CL-1', memberId: 'TM-1', memberName: 'Hamza', date: '2026-12-20', type: 'Given', amount: 10000, method: 'Cash', notes: 'Advance for January' }
+      { id: 'CL-1', memberId: 'TM-1', memberName: 'Hamza', date: '2026-12-20', type: 'Given', amount: 10000, method: 'Cash', notes: 'Advance' }
+    ],
+    users: [
+      { username: 'ceo', pin: '9999', role: 'CEO', memberId: '', name: 'CEO', active: 'TRUE' },
+      { username: 'admin', pin: '1234', role: 'ADMIN', memberId: '', name: 'Event Organizer', active: 'TRUE' },
+      { username: 'hamza', pin: '1111', role: 'CREW', memberId: 'TM-1', name: 'Hamza', active: 'TRUE' }
     ]
   };
 
   let db = JSON.parse(localStorage.getItem(STORE_KEY) || 'null') || JSON.parse(JSON.stringify(DEFAULT_DATA));
-
   const fmt = n => 'PKR ' + Number(n || 0).toLocaleString('en-PK');
   const today = () => new Date().toISOString().slice(0, 10);
+  function saveLocal() { localStorage.setItem(STORE_KEY, JSON.stringify(db)); }
+  function toast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.style.display = 'block'; setTimeout(() => t.style.display = 'none', 2600); }
 
-  function saveLocal() {
-    localStorage.setItem(STORE_KEY, JSON.stringify(db));
-  }
-
-  function toast(msg) {
-    const t = document.getElementById('toast');
-    t.textContent = msg; t.style.display = 'block';
-    setTimeout(() => t.style.display = 'none', 2600);
-  }
-
-  function updateBadge() {
+  function updateBadges() {
+    const live = !!gasUrl;
     const b = document.getElementById('modeBadge');
-    if (gasUrl) {
-      b.className = 'badge live';
-      b.textContent = '● LIVE GAS · Google Sheets';
-    } else {
-      b.className = 'badge demo';
-      b.textContent = '● DEMO MODE · LocalStorage';
+    b.className = 'badge ' + (live ? 'live' : 'demo');
+    b.textContent = live ? '● LIVE GAS' : '● DEMO';
+    const h = document.getElementById('loginModeHint');
+    h.className = 'badge ' + (live ? 'live' : 'demo');
+    h.textContent = live ? '● LIVE SHEET' : '● DEMO MODE';
+    if (currentUser) {
+      document.getElementById('roleBadge').textContent = `${currentUser.role} · ${currentUser.name || currentUser.username}`;
     }
   }
 
   async function postToGAS(payload) {
-    if (!gasUrl) return;
+    if (!gasUrl) return null;
     try {
-      await fetch(gasUrl, {
+      const res = await fetch(gasUrl, {
         method: 'POST',
-        mode: 'no-cors',
         headers: { 'Content-Type': 'text/plain' },
         body: JSON.stringify(payload)
       });
+      return await res.json();
     } catch (e) {
-      console.warn('GAS sync error:', e);
+      console.warn('POST fallback:', e);
+      return null;
+    }
+  }
+
+  async function doLogin() {
+    const username = document.getElementById('loginUser').value.trim().toLowerCase();
+    const pin = document.getElementById('loginPin').value.trim();
+    if (!username || !pin) { toast('Enter username and PIN'); return; }
+
+    if (gasUrl) {
+      const res = await postToGAS({ action: 'login', username, pin });
+      if (!res || res.status !== 'ok') {
+        toast((res && res.message) || 'Invalid username or PIN');
+        return;
+      }
+      currentUser = res.user;
+    } else {
+      const u = db.users.find(x => x.username.toLowerCase() === username && String(x.pin) === pin);
+      if (!u) { toast('Invalid username or PIN'); return; }
+      if (String(u.active).toUpperCase() === 'FALSE') { toast('Account disabled. Contact CEO.'); return; }
+      currentUser = { username: u.username, role: u.role, memberId: u.memberId, name: u.name };
+    }
+
+    localStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
+    applyRoleUI();
+    if (gasUrl) await syncFromGAS(false);
+    document.getElementById('loginPin').value = '';
+    toast('Welcome, ' + (currentUser.name || currentUser.username));
+  }
+
+  function doLogout() {
+    currentUser = null;
+    localStorage.removeItem(SESSION_KEY);
+    document.getElementById('loginScreen').style.display = 'flex';
+  }
+
+  function applyRoleUI() {
+    if (!currentUser) {
+      document.getElementById('loginScreen').style.display = 'flex';
+      return;
+    }
+    document.getElementById('loginScreen').style.display = 'none';
+    updateBadges();
+    const nav = document.getElementById('bottomNav');
+    document.getElementById('hdrSettingsBtn').style.display = currentUser.role === 'CEO' ? 'grid' : 'none';
+
+    if (currentUser.role === 'CREW') {
+      nav.innerHTML = `
+        <button class="nav-btn active" data-tab="myevents" onclick="switchTab('myevents')"><span class="ico">📅</span>My Events</button>
+        <button class="nav-btn" data-tab="mycash" onclick="switchTab('mycash')"><span class="ico">💸</span>My Cash</button>
+        <button class="nav-btn" data-tab="myreport" onclick="switchTab('myreport')"><span class="ico">📊</span>Report</button>
+      `;
+      document.getElementById('reportMonth').value = today().slice(0, 7);
+      switchTab('myevents');
+    } else if (currentUser.role === 'CEO') {
+      nav.innerHTML = `
+        <button class="nav-btn active" data-tab="events" onclick="switchTab('events')"><span class="ico">📅</span>Events</button>
+        <button class="nav-btn" data-tab="add" onclick="switchTab('add')"><span class="ico">➕</span>Add/Edit</button>
+        <button class="nav-btn" data-tab="ledger" onclick="switchTab('ledger')"><span class="ico">💳</span>Ledger</button>
+        <button class="nav-btn" data-tab="crew" onclick="switchTab('crew')"><span class="ico">👥</span>Crew</button>
+        <button class="nav-btn" data-tab="users" onclick="switchTab('users')"><span class="ico">🔐</span>Users</button>
+      `;
+      switchTab('events');
+    } else {
+      nav.innerHTML = `
+        <button class="nav-btn active" data-tab="events" onclick="switchTab('events')"><span class="ico">📅</span>Events</button>
+        <button class="nav-btn" data-tab="add" onclick="switchTab('add')"><span class="ico">➕</span>Add/Edit</button>
+        <button class="nav-btn" data-tab="ledger" onclick="switchTab('ledger')"><span class="ico">💳</span>Ledger</button>
+        <button class="nav-btn" data-tab="crew" onclick="switchTab('crew')"><span class="ico">👥</span>Crew</button>
+      `;
+      switchTab('events');
     }
   }
 
   async function syncFromGAS(showMsg = false) {
-    if (!gasUrl) { if (showMsg) toast('Demo mode — no Google Sheet URL set'); return; }
+    if (!gasUrl || !currentUser) { if (showMsg) toast('Demo mode'); return; }
     try {
-      const res = await fetch(gasUrl);
+      const q = `?role=${encodeURIComponent(currentUser.role)}&memberId=${encodeURIComponent(currentUser.memberId || '')}`;
+      const res = await fetch(gasUrl + q);
       const data = await res.json();
       if (data.status === 'ok') {
         const asns = data.assignments || [];
-        if (Array.isArray(data.events) && data.events.length) {
-          db.events = data.events.map(ev => {
-            const evId = ev['Event ID'];
-            const assignedIds = asns.filter(a => a['Event ID'] === evId).map(a => a['Member ID'] || a['Member Name']);
-            return {
-              id: evId,
-              clientName: ev['Client Name'],
-              phone: ev['Phone'],
-              eventType: ev['Event Type'],
-              venue: ev['Venue'],
-              date: ev['Date'],
-              time: ev['Time'] || '18:00',
-              packagePrice: Number(ev['Package Price'] || 0),
-              status: ev['Status'] || 'Confirmed',
-              crew: assignedIds
-            };
-          });
-        }
-        if (Array.isArray(data.ledger)) {
-          db.ledger = data.ledger.map(l => ({
-            id: l['Payment ID'], eventId: l['Event ID'], clientName: l['Client Name'],
-            date: l['Date'], amount: Number(l['Amount'] || 0), method: l['Method'], notes: l['Notes']
-          }));
-        }
-        if (Array.isArray(data.crew) && data.crew.length) {
-          db.crew = data.crew.map(c => ({
-            id: c['Member ID'], name: c['Name'], role: c['Role'], phone: c['Phone'], rate: Number(c['Default Rate'] || 0)
-          }));
-        }
-        if (Array.isArray(data.crewLedger)) {
-          db.crewLedger = data.crewLedger.map(cl => ({
-            id: cl['Entry ID'], memberId: cl['Member ID'], memberName: cl['Member Name'],
-            date: cl['Date'], type: cl['Type'], amount: Number(cl['Amount'] || 0), method: cl['Method'], notes: cl['Notes']
+        db.assignments = asns.map(a => ({
+          eventId: a['Event ID'], memberId: a['Member ID'], date: a['Date'], fee: Number(a['Fee'] || 0)
+        }));
+        db.events = (data.events || []).map(ev => {
+          const evId = ev['Event ID'];
+          const assignedIds = asns.filter(a => a['Event ID'] === evId).map(a => a['Member ID'] || a['Member Name']);
+          return {
+            id: evId, clientName: ev['Client Name'], phone: ev['Phone'], eventType: ev['Event Type'],
+            venue: ev['Venue'], date: ev['Date'], time: ev['Time'] || '18:00',
+            packagePrice: Number(ev['Package Price'] || 0), status: ev['Status'] || 'Confirmed', crew: assignedIds
+          };
+        });
+        db.ledger = (data.ledger || []).map(l => ({
+          id: l['Payment ID'], eventId: l['Event ID'], clientName: l['Client Name'],
+          date: l['Date'], amount: Number(l['Amount'] || 0), method: l['Method'], notes: l['Notes']
+        }));
+        db.crew = (data.crew || []).map(c => ({
+          id: c['Member ID'], name: c['Name'], role: c['Role'], phone: c['Phone'], rate: Number(c['Default Rate'] || 0)
+        }));
+        db.crewLedger = (data.crewLedger || []).map(cl => ({
+          id: cl['Entry ID'], memberId: cl['Member ID'], memberName: cl['Member Name'],
+          date: cl['Date'], type: cl['Type'], amount: Number(cl['Amount'] || 0), method: cl['Method'], notes: cl['Notes']
+        }));
+        if (currentUser.role === 'CEO' && Array.isArray(data.users)) {
+          db.users = data.users.map(u => ({
+            username: u['Username'], pin: u['PIN'], role: u['Role'],
+            memberId: u['Member ID'], name: u['Name'], active: String(u['Active']).toUpperCase()
           }));
         }
         saveLocal();
@@ -538,7 +633,7 @@
         if (showMsg) toast('Synced with Google Sheets');
       }
     } catch (e) {
-      if (showMsg) toast('Sync failed — check /exec URL');
+      if (showMsg) toast('Sync failed — check URL');
     }
   }
 
@@ -546,40 +641,32 @@
     document.querySelectorAll('.tab-view').forEach(el => el.classList.remove('active'));
     document.getElementById('tab-' + tab).classList.add('active');
     document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === tab));
-    const titles = { events: 'Events', add: document.getElementById('evId').value ? 'Edit Event' : 'Add Booking', ledger: 'Client Ledger', crew: 'Crew & Cash Flow' };
-    document.getElementById('pageTitle').textContent = titles[tab];
+    const titles = {
+      events: 'Events', add: document.getElementById('evId').value ? 'Edit Event' : 'Add Booking',
+      ledger: 'Client Ledger', crew: 'Crew & Cash Flow', users: 'Manage Users',
+      myevents: 'My Events', mycash: 'My Cash Flow', myreport: 'Monthly Report'
+    };
+    document.getElementById('pageTitle').textContent = titles[tab] || 'EventPro';
+    if (tab === 'events') renderEvents();
     if (tab === 'add') renderCrewPicker();
     if (tab === 'ledger') renderLedger();
     if (tab === 'crew') renderCrew();
+    if (tab === 'users') renderUsers();
+    if (tab === 'myevents') renderMyEvents();
+    if (tab === 'mycash') renderMyCash();
+    if (tab === 'myreport') renderMyReport();
   }
 
-  function setStatusFilter(st, el) {
-    statusFilter = st;
-    document.querySelectorAll('#statusChips .chip').forEach(c => c.classList.remove('active'));
-    el.classList.add('active');
-    renderEvents();
-  }
-
-  function crewName(idOrName) {
-    const m = db.crew.find(c => c.id === idOrName || c.name === idOrName);
-    return m ? m.name : idOrName;
-  }
+  function crewName(idOrName) { const m = db.crew.find(c => c.id === idOrName || c.name === idOrName); return m ? m.name : idOrName; }
+  function setStatusFilter(st, el) { statusFilter = st; document.querySelectorAll('#statusChips .chip').forEach(c => c.classList.remove('active')); el.classList.add('active'); renderEvents(); }
 
   function renderEvents() {
     const q = (document.getElementById('eventSearch').value || '').toLowerCase();
-    const list = db.events.filter(ev => {
-      if (statusFilter !== 'All' && ev.status !== statusFilter) return false;
-      return `${ev.clientName} ${ev.venue} ${ev.eventType}`.toLowerCase().includes(q);
-    });
-    const el = document.getElementById('eventsList');
-    if (!list.length) { el.innerHTML = '<div class="card" style="text-align:center;color:var(--muted);">No events found.</div>'; return; }
-    el.innerHTML = list.map(ev => `
+    const list = db.events.filter(ev => (statusFilter === 'All' || ev.status === statusFilter) && `${ev.clientName} ${ev.venue} ${ev.eventType}`.toLowerCase().includes(q));
+    document.getElementById('eventsList').innerHTML = list.map(ev => `
       <div class="card">
         <div class="card-head">
-          <div>
-            <h3 class="card-title">${ev.clientName}</h3>
-            <div class="card-sub">${ev.eventType || 'Event'}</div>
-          </div>
+          <div><h3 class="card-title">${ev.clientName}</h3><div class="card-sub">${ev.eventType || 'Event'}</div></div>
           <span class="status-pill status-${ev.status}">${ev.status}</span>
         </div>
         <div class="meta">📍 ${ev.venue || '—'}</div>
@@ -593,7 +680,7 @@
           </div>
         </div>
       </div>
-    `).join('');
+    `).join('') || '<div class="card" style="text-align:center;color:var(--muted);">No events found.</div>';
   }
 
   function renderCrewPicker(preselected = null) {
@@ -601,28 +688,12 @@
     const editingId = document.getElementById('evId').value;
     const checkedIds = preselected || [...document.querySelectorAll('.crew-chk:checked')].map(i => i.value);
     const busy = new Set();
-    if (date) {
-      db.events.forEach(ev => {
-        if (ev.id !== editingId && ev.status !== 'Cancelled' && ev.date === date) {
-          (ev.crew || []).forEach(c => busy.add(c));
-        }
-      });
-    }
+    if (date) db.events.forEach(ev => { if (ev.id !== editingId && ev.status !== 'Cancelled' && ev.date === date) (ev.crew || []).forEach(c => busy.add(c)); });
     document.getElementById('crewPicker').innerHTML = db.crew.map(m => {
       const isBusy = busy.has(m.id) || busy.has(m.name);
       const isChecked = checkedIds.includes(m.id) || checkedIds.includes(m.name);
-      return `
-        <label class="crew-opt ${isBusy ? 'conflict' : ''}" style="margin:0;">
-          <div style="display:flex;align-items:center;">
-            <input type="checkbox" class="crew-chk" value="${m.id}" ${isChecked ? 'checked' : ''} />
-            <span><strong>${m.name}</strong> · ${m.role}</span>
-          </div>
-          <span style="font-size:11px;font-weight:700;color:${isBusy ? 'var(--danger)' : 'var(--muted)'};">
-            ${isBusy ? 'BOOKED' : fmt(m.rate)}
-          </span>
-        </label>
-      `;
-    }).join('') || '<div class="meta">Add crew members on the Crew tab first.</div>';
+      return `<label class="crew-opt ${isBusy ? 'conflict' : ''}" style="margin:0;"><div style="display:flex;align-items:center;"><input type="checkbox" class="crew-chk" value="${m.id}" ${isChecked ? 'checked' : ''} /><span><strong>${m.name}</strong> · ${m.role}</span></div><span style="font-size:11px;font-weight:700;color:${isBusy ? 'var(--danger)' : 'var(--muted)'};">${isBusy ? 'BOOKED' : fmt(m.rate)}</span></label>`;
+    }).join('') || '<div class="meta">Add crew members first.</div>';
   }
 
   function resetEventForm() {
@@ -632,14 +703,12 @@
     document.getElementById('cancelEditBtn').style.display = 'none';
     document.getElementById('advanceFields').style.display = 'grid';
     ['evClient','evPhone','evType','evVenue','evDate','evPrice','evAdvance'].forEach(id => document.getElementById(id).value = '');
-    document.getElementById('evTime').value = '18:00';
-    document.getElementById('evStatus').value = 'Confirmed';
+    document.getElementById('evTime').value = '18:00'; document.getElementById('evStatus').value = 'Confirmed';
     renderCrewPicker([]);
   }
 
   function editEvent(id) {
-    const ev = db.events.find(e => e.id === id);
-    if (!ev) return;
+    const ev = db.events.find(e => e.id === id); if (!ev) return;
     document.getElementById('evId').value = ev.id;
     document.getElementById('eventFormTitle').textContent = 'Edit Event: ' + ev.clientName;
     document.getElementById('saveEventBtn').textContent = 'Update Event';
@@ -653,89 +722,58 @@
     document.getElementById('evTime').value = ev.time || '18:00';
     document.getElementById('evPrice').value = ev.packagePrice || 0;
     document.getElementById('evStatus').value = ev.status || 'Confirmed';
-    switchTab('add');
-    renderCrewPicker(ev.crew || []);
+    switchTab('add'); renderCrewPicker(ev.crew || []);
   }
 
   async function saveEvent() {
     const clientName = document.getElementById('evClient').value.trim();
     const date = document.getElementById('evDate').value;
-    const price = Number(document.getElementById('evPrice').value || 0);
-    if (!clientName || !date) { toast('Client name and date are required'); return; }
+    if (!clientName || !date) { toast('Client name and date required'); return; }
     const editingId = document.getElementById('evId').value;
     const selectedIds = [...document.querySelectorAll('.crew-chk:checked')].map(i => i.value);
-    const selectedCrewObjects = selectedIds.map(id => {
-      const m = db.crew.find(c => c.id === id);
-      return m ? { id: m.id, name: m.name, rate: m.rate } : { id, name: id, rate: 0 };
-    });
-
-    const basePayload = {
-      clientName,
-      phone: document.getElementById('evPhone').value.trim(),
+    const crewObjs = selectedIds.map(id => { const m = db.crew.find(c => c.id === id); return m ? { id: m.id, name: m.name, rate: m.rate } : { id, name: id, rate: 0 }; });
+    const base = {
+      clientName, phone: document.getElementById('evPhone').value.trim(),
       eventType: document.getElementById('evType').value.trim() || 'Event',
-      venue: document.getElementById('evVenue').value.trim(),
-      date,
+      venue: document.getElementById('evVenue').value.trim(), date,
       time: document.getElementById('evTime').value,
-      packagePrice: price,
+      packagePrice: Number(document.getElementById('evPrice').value || 0),
       status: document.getElementById('evStatus').value
     };
-
     if (editingId) {
       const idx = db.events.findIndex(e => e.id === editingId);
-      if (idx > -1) db.events[idx] = { ...db.events[idx], ...basePayload, crew: selectedIds };
-      saveLocal();
-      await postToGAS({ action: 'updateEvent', eventId: editingId, ...basePayload, crew: selectedCrewObjects });
+      if (idx > -1) db.events[idx] = { ...db.events[idx], ...base, crew: selectedIds };
+      db.assignments = db.assignments.filter(a => a.eventId !== editingId).concat(crewObjs.map(c => ({ eventId: editingId, memberId: c.id, date, fee: c.rate })));
+      saveLocal(); await postToGAS({ action: 'updateEvent', eventId: editingId, ...base, crew: crewObjs });
       toast('Event updated');
     } else {
       const newId = 'EVT-' + Date.now().toString().slice(-6);
       const advance = Number(document.getElementById('evAdvance').value || 0);
       const method = document.getElementById('evPayMethod').value;
-      db.events.unshift({ id: newId, ...basePayload, crew: selectedIds });
-      if (advance > 0) {
-        db.ledger.push({ id: 'PAY-' + Date.now().toString().slice(-6), eventId: newId, clientName, date, amount: advance, method, notes: 'Advance' });
-      }
-      saveLocal();
-      await postToGAS({ action: 'addEvent', eventId: newId, ...basePayload, crew: selectedCrewObjects, advance, paymentMethod: method });
+      db.events.unshift({ id: newId, ...base, crew: selectedIds });
+      db.assignments = db.assignments.concat(crewObjs.map(c => ({ eventId: newId, memberId: c.id, date, fee: c.rate })));
+      if (advance > 0) db.ledger.push({ id: 'PAY-' + Date.now().toString().slice(-6), eventId: newId, clientName, date, amount: advance, method, notes: 'Advance' });
+      saveLocal(); await postToGAS({ action: 'addEvent', eventId: newId, ...base, crew: crewObjs, advance, paymentMethod: method });
       toast('Booking saved');
     }
-    resetEventForm();
-    renderAll();
-    switchTab('events');
+    resetEventForm(); switchTab('events');
   }
 
   async function cancelEvent(id) {
-    if (!confirm('Cancel this event? It will be marked Cancelled and removed from Google Calendar.')) return;
-    const ev = db.events.find(e => e.id === id);
-    if (!ev) return;
-    ev.status = 'Cancelled';
-    saveLocal();
-    await postToGAS({ action: 'cancelEvent', eventId: id });
-    renderAll();
-    toast('Event cancelled');
+    if (!confirm('Cancel this event?')) return;
+    const ev = db.events.find(e => e.id === id); if (ev) ev.status = 'Cancelled';
+    saveLocal(); await postToGAS({ action: 'cancelEvent', eventId: id });
+    renderEvents(); toast('Event cancelled');
   }
 
   function renderLedger() {
     let total = 0, collected = 0;
-    const activeEvents = db.events.filter(e => e.status !== 'Cancelled');
-    const html = activeEvents.map(ev => {
+    const html = db.events.filter(e => e.status !== 'Cancelled').map(ev => {
       const paid = db.ledger.filter(p => p.eventId === ev.id).reduce((s, p) => s + Number(p.amount || 0), 0);
       const due = Math.max(0, Number(ev.packagePrice || 0) - paid);
       const pct = ev.packagePrice > 0 ? Math.min(100, Math.round((paid / ev.packagePrice) * 100)) : 0;
-      total += Number(ev.packagePrice || 0);
-      collected += paid;
-      return `
-        <div class="card">
-          <div class="card-head">
-            <div><h3 class="card-title">${ev.clientName}</h3><div class="meta">${ev.eventType} · ${ev.date}</div></div>
-            <span class="status-pill ${due === 0 ? 'status-Confirmed' : 'status-Tentative'}">${due === 0 ? 'Paid' : 'Due'}</span>
-          </div>
-          <div class="progress"><div style="width:${pct}%"></div></div>
-          <div class="card-foot">
-            <div style="font-size:12px;color:var(--muted);">Paid: <strong>${fmt(paid)}</strong> · Due: <strong style="color:var(--danger);">${fmt(due)}</strong></div>
-            <button class="btn primary" onclick="openPayModal('${ev.id}','${ev.clientName.replace(/'/g,"\\'")}')">+ Pay</button>
-          </div>
-        </div>
-      `;
+      total += Number(ev.packagePrice || 0); collected += paid;
+      return `<div class="card"><div class="card-head"><div><h3 class="card-title">${ev.clientName}</h3><div class="meta">${ev.eventType} · ${ev.date}</div></div><span class="status-pill ${due === 0 ? 'status-Confirmed' : 'status-Tentative'}">${due === 0 ? 'Paid' : 'Due'}</span></div><div class="progress"><div style="width:${pct}%"></div></div><div class="card-foot"><div style="font-size:12px;color:var(--muted);">Paid: <strong>${fmt(paid)}</strong> · Due: <strong style="color:var(--danger);">${fmt(due)}</strong></div><button class="btn primary" onclick="openPayModal('${ev.id}','${ev.clientName.replace(/'/g,"\\'")}')">+ Pay</button></div></div>`;
     }).join('');
     document.getElementById('kpiTotal').textContent = fmt(total);
     document.getElementById('kpiCollected').textContent = fmt(collected);
@@ -744,12 +782,9 @@
   }
 
   function openPayModal(evId, client) {
-    document.getElementById('payEventId').value = evId;
-    document.getElementById('payClient').value = client;
-    document.getElementById('payHeader').textContent = client;
-    document.getElementById('payAmount').value = '';
-    document.getElementById('payDate').value = today();
-    document.getElementById('payNotes').value = '';
+    document.getElementById('payEventId').value = evId; document.getElementById('payClient').value = client;
+    document.getElementById('payHeader').textContent = client; document.getElementById('payAmount').value = '';
+    document.getElementById('payDate').value = today(); document.getElementById('payNotes').value = '';
     document.getElementById('modalPay').classList.add('open');
   }
 
@@ -762,50 +797,20 @@
     const notes = document.getElementById('payNotes').value.trim();
     if (amount <= 0) { toast('Enter a valid amount'); return; }
     db.ledger.push({ id: 'PAY-' + Date.now().toString().slice(-6), eventId, clientName, date, amount, method, notes });
-    saveLocal();
-    await postToGAS({ action: 'addPayment', eventId, clientName, date, amount, method, notes });
-    closeModal('modalPay');
-    renderLedger();
-    toast('Payment recorded');
+    saveLocal(); await postToGAS({ action: 'addPayment', eventId, clientName, date, amount, method, notes });
+    closeModal('modalPay'); renderLedger(); toast('Payment recorded');
   }
 
   function renderCrew() {
-    let totalGiven = 0, totalRecv = 0;
-    db.crewLedger.forEach(cl => {
-      if (cl.type === 'Given') totalGiven += Number(cl.amount || 0);
-      else totalRecv += Number(cl.amount || 0);
-    });
-    document.getElementById('kpiCrewGiven').textContent = fmt(totalGiven);
-    document.getElementById('kpiCrewRecv').textContent = fmt(totalRecv);
-
+    let g = 0, r = 0; db.crewLedger.forEach(cl => cl.type === 'Given' ? g += Number(cl.amount || 0) : r += Number(cl.amount || 0));
+    document.getElementById('kpiCrewGiven').textContent = fmt(g);
+    document.getElementById('kpiCrewRecv').textContent = fmt(r);
     document.getElementById('crewList').innerHTML = db.crew.map(m => {
-      const mTxs = db.crewLedger.filter(cl => cl.memberId === m.id);
-      const given = mTxs.filter(t => t.type === 'Given').reduce((s, t) => s + Number(t.amount || 0), 0);
-      const recv = mTxs.filter(t => t.type === 'Received').reduce((s, t) => s + Number(t.amount || 0), 0);
-      const net = given - recv;
-      return `
-        <div class="card">
-          <div class="card-head">
-            <div>
-              <h3 class="card-title">${m.name}</h3>
-              <div class="card-sub">${m.role} · Rate: ${fmt(m.rate)}</div>
-            </div>
-            <div style="text-align:right;font-size:12px;">
-              <div style="color:var(--muted);">Net Given</div>
-              <strong style="color:${net > 0 ? 'var(--danger)' : 'var(--success)'};">${fmt(net)}</strong>
-            </div>
-          </div>
-          <div class="meta">📞 ${m.phone || '—'} · Given: ${fmt(given)} · Taken: ${fmt(recv)}</div>
-          <div class="card-foot">
-            <div class="btn-row">
-              <button class="btn primary" onclick="openCrewCashModal('${m.id}')">💸 Give / Take Cash</button>
-              <button class="btn" onclick="openCrewModal('${m.id}')">✏️ Edit</button>
-              <button class="btn danger" onclick="deleteCrew('${m.id}')">Remove</button>
-            </div>
-          </div>
-        </div>
-      `;
-    }).join('') || '<div class="card">No crew members yet.</div>';
+      const txs = db.crewLedger.filter(cl => cl.memberId === m.id);
+      const given = txs.filter(t => t.type === 'Given').reduce((s, t) => s + Number(t.amount || 0), 0);
+      const recv = txs.filter(t => t.type === 'Received').reduce((s, t) => s + Number(t.amount || 0), 0);
+      return `<div class="card"><div class="card-head"><div><h3 class="card-title">${m.name}</h3><div class="card-sub">${m.role} · Rate: ${fmt(m.rate)}</div></div><div style="text-align:right;font-size:12px;"><div style="color:var(--muted);">Net Given</div><strong style="color:${given - recv > 0 ? 'var(--danger)' : 'var(--success)'};">${fmt(given - recv)}</strong></div></div><div class="meta">📞 ${m.phone || '—'} · Given: ${fmt(given)} · Taken: ${fmt(recv)}</div><div class="card-foot"><div class="btn-row"><button class="btn primary" onclick="openCrewCashModal('${m.id}')">💸 Give / Take Cash</button><button class="btn" onclick="openCrewModal('${m.id}')">✏️ Edit</button><button class="btn danger" onclick="deleteCrew('${m.id}')">Remove</button></div></div></div>`;
+    }).join('') || '<div class="card">No crew members.</div>';
   }
 
   function openCrewModal(id = '') {
@@ -813,10 +818,8 @@
     if (id) {
       const m = db.crew.find(c => c.id === id);
       document.getElementById('crewModalTitle').textContent = 'Edit Crew Member';
-      document.getElementById('crName').value = m.name || '';
-      document.getElementById('crRole').value = m.role || '';
-      document.getElementById('crRate').value = m.rate || 0;
-      document.getElementById('crPhone').value = m.phone || '';
+      document.getElementById('crName').value = m.name || ''; document.getElementById('crRole').value = m.role || '';
+      document.getElementById('crRate').value = m.rate || 0; document.getElementById('crPhone').value = m.phone || '';
     } else {
       document.getElementById('crewModalTitle').textContent = 'Add Crew Member';
       ['crName','crRole','crRate','crPhone'].forEach(k => document.getElementById(k).value = '');
@@ -830,7 +833,7 @@
     const role = document.getElementById('crRole').value.trim() || 'Photographer';
     const rate = Number(document.getElementById('crRate').value || 0);
     const phone = document.getElementById('crPhone').value.trim();
-    if (!name) { toast('Name is required'); return; }
+    if (!name) { toast('Name required'); return; }
     if (id) {
       const idx = db.crew.findIndex(c => c.id === id);
       if (idx > -1) db.crew[idx] = { ...db.crew[idx], name, role, rate, phone };
@@ -842,28 +845,21 @@
       await postToGAS({ action: 'addCrew', id: newId, name, role, rate, phone });
       toast('Crew added');
     }
-    saveLocal();
-    closeModal('modalCrew');
-    renderCrew();
+    saveLocal(); closeModal('modalCrew'); renderCrew();
   }
 
   async function deleteCrew(id) {
-    if (!confirm('Remove this crew member from the directory?')) return;
+    if (!confirm('Remove this crew member?')) return;
     db.crew = db.crew.filter(c => c.id !== id);
-    saveLocal();
-    await postToGAS({ action: 'deleteCrew', memberId: id });
-    renderCrew();
-    toast('Crew member removed');
+    saveLocal(); await postToGAS({ action: 'deleteCrew', memberId: id });
+    renderCrew(); toast('Crew removed');
   }
 
   function openCrewCashModal(memberId) {
-    const m = db.crew.find(c => c.id === memberId);
-    if (!m) return;
-    document.getElementById('ccMemberId').value = m.id;
-    document.getElementById('ccMemberName').value = m.name;
+    const m = db.crew.find(c => c.id === memberId); if (!m) return;
+    document.getElementById('ccMemberId').value = m.id; document.getElementById('ccMemberName').value = m.name;
     document.getElementById('crewCashTitle').textContent = 'Cash Flow: ' + m.name;
-    document.getElementById('ccAmount').value = '';
-    document.getElementById('ccDate').value = today();
+    document.getElementById('ccAmount').value = ''; document.getElementById('ccDate').value = today();
     document.getElementById('ccNotes').value = '';
     renderCrewCashHistory(m.id);
     document.getElementById('modalCrewCash').classList.add('open');
@@ -871,17 +867,7 @@
 
   function renderCrewCashHistory(memberId) {
     const items = db.crewLedger.filter(cl => cl.memberId === memberId).slice().reverse();
-    document.getElementById('crewCashHistory').innerHTML = items.map(t => `
-      <div class="tx-item">
-        <div>
-          <strong>${t.type}</strong> · ${t.method}<br/>
-          <span class="meta">${t.date} ${t.notes ? '· ' + t.notes : ''}</span>
-        </div>
-        <div class="${t.type === 'Given' ? 'tx-given' : 'tx-recv'}">
-          ${t.type === 'Given' ? '-' : '+'} ${fmt(t.amount)}
-        </div>
-      </div>
-    `).join('') || '<div class="meta">No cash entries yet.</div>';
+    document.getElementById('crewCashHistory').innerHTML = items.map(t => `<div class="tx-item"><div><strong>${t.type}</strong> · ${t.method}<br/><span class="meta">${t.date} ${t.notes ? '· ' + t.notes : ''}</span></div><div class="${t.type === 'Given' ? 'tx-given' : 'tx-recv'}">${t.type === 'Given' ? '-' : '+'} ${fmt(t.amount)}</div></div>`).join('') || '<div class="meta">No cash entries yet.</div>';
   }
 
   async function saveCrewCash() {
@@ -894,43 +880,161 @@
     const notes = document.getElementById('ccNotes').value.trim();
     if (amount <= 0) { toast('Enter a valid amount'); return; }
     db.crewLedger.push({ id: 'CL-' + Date.now().toString().slice(-6), memberId, memberName, date, type, amount, method, notes });
-    saveLocal();
-    await postToGAS({ action: 'addCrewCash', memberId, memberName, date, type, amount, method, notes });
-    renderCrewCashHistory(memberId);
-    renderCrew();
-    document.getElementById('ccAmount').value = '';
-    document.getElementById('ccNotes').value = '';
+    saveLocal(); await postToGAS({ action: 'addCrewCash', memberId, memberName, date, type, amount, method, notes });
+    renderCrewCashHistory(memberId); renderCrew();
+    document.getElementById('ccAmount').value = ''; document.getElementById('ccNotes').value = '';
     toast('Cash entry saved');
   }
 
-  function openSettings() {
-    document.getElementById('gasUrlInput').value = gasUrl;
-    document.getElementById('modalSettings').classList.add('open');
+  // --- CEO: USERS MANAGEMENT ---
+  function renderUsers() {
+    document.getElementById('usersList').innerHTML = db.users.map(u => `
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h3 class="card-title">${u.name || u.username}</h3>
+            <div class="card-sub">@${u.username} · Role: ${u.role}</div>
+          </div>
+          <span class="status-pill status-${String(u.active).toUpperCase() === 'FALSE' ? 'FALSE' : 'TRUE'}">
+            ${String(u.active).toUpperCase() === 'FALSE' ? 'Disabled' : 'Active'}
+          </span>
+        </div>
+        <div class="meta">PIN: •••• ${u.memberId ? '· Linked Crew: ' + crewName(u.memberId) : ''}</div>
+        <div class="card-foot">
+          <div class="btn-row">
+            <button class="btn" onclick="openUserModal('${u.username}')">✏️ Edit / Reset PIN</button>
+            ${u.username !== currentUser.username ? `<button class="btn danger" onclick="deleteUser('${u.username}')">Delete</button>` : ''}
+          </div>
+        </div>
+      </div>
+    `).join('') || '<div class="card">No users yet.</div>';
   }
 
+  function toggleCrewLink() {
+    document.getElementById('uCrewWrap').style.display = document.getElementById('uRole').value === 'CREW' ? 'block' : 'none';
+  }
+
+  function openUserModal(username = '') {
+    const sel = document.getElementById('uMemberId');
+    sel.innerHTML = `<option value="">-- Select Crew Member --</option>` + db.crew.map(c => `<option value="${c.id}">${c.name} (${c.role})</option>`).join('');
+    if (username) {
+      const u = db.users.find(x => x.username === username);
+      document.getElementById('userModalTitle').textContent = 'Edit User: ' + username;
+      document.getElementById('uUsername').value = u.username;
+      document.getElementById('uUsername').disabled = true;
+      document.getElementById('uPin').value = u.pin;
+      document.getElementById('uRole').value = u.role;
+      document.getElementById('uName').value = u.name || '';
+      sel.value = u.memberId || '';
+      document.getElementById('uActive').value = String(u.active).toUpperCase() === 'FALSE' ? 'FALSE' : 'TRUE';
+    } else {
+      document.getElementById('userModalTitle').textContent = 'Create User Login';
+      document.getElementById('uUsername').disabled = false;
+      ['uUsername','uPin','uName'].forEach(k => document.getElementById(k).value = '');
+      document.getElementById('uRole').value = 'CREW';
+      document.getElementById('uActive').value = 'TRUE';
+    }
+    toggleCrewLink();
+    document.getElementById('modalUser').classList.add('open');
+  }
+
+  async function saveUserAccount() {
+    const username = document.getElementById('uUsername').value.trim().toLowerCase();
+    const pin = document.getElementById('uPin').value.trim();
+    const role = document.getElementById('uRole').value;
+    const name = document.getElementById('uName').value.trim() || username;
+    const memberId = role === 'CREW' ? document.getElementById('uMemberId').value : '';
+    const active = document.getElementById('uActive').value;
+    if (!username || !pin) { toast('Username and PIN required'); return; }
+    const idx = db.users.findIndex(u => u.username === username);
+    const obj = { username, pin, role, memberId, name, active };
+    if (idx > -1) db.users[idx] = obj; else db.users.push(obj);
+    saveLocal();
+    await postToGAS({ action: 'saveUser', ...obj, active: active === 'TRUE' });
+    closeModal('modalUser'); renderUsers(); toast('User saved');
+  }
+
+  async function deleteUser(username) {
+    if (!confirm('Delete login for @' + username + '?')) return;
+    db.users = db.users.filter(u => u.username !== username);
+    saveLocal();
+    await postToGAS({ action: 'deleteUser', username });
+    renderUsers(); toast('User deleted');
+  }
+
+  // --- CREW ONLY VIEWS ---
+  function renderMyEvents() {
+    const mid = currentUser.memberId;
+    const myEvs = db.events.filter(ev => ev.status !== 'Cancelled' && (ev.crew || []).includes(mid));
+    document.getElementById('myEventsList').innerHTML = myEvs.map(ev => `
+      <div class="card">
+        <div class="card-head">
+          <div><h3 class="card-title">${ev.clientName}</h3><div class="card-sub">${ev.eventType}</div></div>
+          <span class="status-pill status-${ev.status}">${ev.status}</span>
+        </div>
+        <div class="meta">📍 ${ev.venue || '—'}</div>
+        <div class="meta">🗓 ${ev.date || '—'} • ${ev.time || ''}</div>
+      </div>
+    `).join('') || '<div class="card" style="text-align:center;color:var(--muted);">No upcoming events assigned to you.</div>';
+  }
+
+  function renderMyCash() {
+    const mid = currentUser.memberId;
+    const txs = db.crewLedger.filter(cl => cl.memberId === mid).slice().reverse();
+    const given = txs.filter(t => t.type === 'Given').reduce((s, t) => s + Number(t.amount || 0), 0);
+    const recv = txs.filter(t => t.type === 'Received').reduce((s, t) => s + Number(t.amount || 0), 0);
+    document.getElementById('myKpiGiven').textContent = fmt(given);
+    document.getElementById('myKpiRecv').textContent = fmt(recv);
+    document.getElementById('myCashList').innerHTML = txs.map(t => `
+      <div class="tx-item">
+        <div><strong>${t.type}</strong> · ${t.method}<br/><span class="meta">${t.date} ${t.notes ? '· ' + t.notes : ''}</span></div>
+        <div class="${t.type === 'Given' ? 'tx-given' : 'tx-recv'}">${t.type === 'Given' ? '+' : '-'} ${fmt(t.amount)}</div>
+      </div>
+    `).join('') || '<div class="meta">No cash entries yet.</div>';
+  }
+
+  function renderMyReport() {
+    const mid = currentUser.memberId;
+    const month = document.getElementById('reportMonth').value || today().slice(0, 7);
+    const monthEvs = db.events.filter(ev => ev.status !== 'Cancelled' && (ev.crew || []).includes(mid) && String(ev.date || '').startsWith(month));
+    const crewObj = db.crew.find(c => c.id === mid);
+    const earned = monthEvs.reduce((s, ev) => {
+      const asn = db.assignments.find(a => a.eventId === ev.id && a.memberId === mid);
+      return s + Number((asn && asn.fee) || (crewObj && crewObj.rate) || 0);
+    }, 0);
+    const mTxs = db.crewLedger.filter(cl => cl.memberId === mid && String(cl.date || '').startsWith(month));
+    const received = mTxs.filter(t => t.type === 'Given').reduce((s, t) => s + Number(t.amount || 0), 0)
+                   - mTxs.filter(t => t.type === 'Received').reduce((s, t) => s + Number(t.amount || 0), 0);
+    document.getElementById('repEvents').textContent = monthEvs.length;
+    document.getElementById('repEarned').textContent = fmt(earned);
+    document.getElementById('repGiven').textContent = fmt(received);
+    document.getElementById('repBalance').textContent = fmt(earned - received);
+    document.getElementById('repEventsList').innerHTML = monthEvs.map(ev => `<div class="card"><h3 class="card-title">${ev.clientName}</h3><div class="meta">${ev.eventType} · ${ev.date} · ${ev.venue || '—'}</div></div>`).join('') || '<div class="card">No events in this month.</div>';
+  }
+
+  function openSettings() { document.getElementById('gasUrlInput').value = gasUrl; document.getElementById('modalSettings').classList.add('open'); }
   function connectGAS() {
     gasUrl = document.getElementById('gasUrlInput').value.trim();
     localStorage.setItem(URL_KEY, gasUrl);
-    updateBadge();
-    closeModal('modalSettings');
-    if (gasUrl) syncFromGAS(true);
-    else toast('Switched to Demo Mode');
+    updateBadges(); closeModal('modalSettings');
+    if (gasUrl && currentUser) syncFromGAS(true);
+    toast(gasUrl ? 'Google Sheet URL saved' : 'Switched to Demo Mode');
   }
-
   function clearDemoData() {
     if (!confirm('Reset local demo data?')) return;
-    db = JSON.parse(JSON.stringify(DEFAULT_DATA));
-    saveLocal();
-    renderAll();
-    closeModal('modalSettings');
-    toast('Demo data reset');
+    db = JSON.parse(JSON.stringify(DEFAULT_DATA)); saveLocal(); renderAll(); closeModal('modalSettings'); toast('Demo data reset');
+  }
+  function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+  function renderAll() {
+    updateBadges();
+    if (!currentUser) return;
+    if (currentUser.role === 'CREW') { renderMyEvents(); renderMyCash(); renderMyReport(); }
+    else { renderEvents(); renderLedger(); renderCrew(); if (currentUser.role === 'CEO') renderUsers(); }
   }
 
-  function closeModal(id) { document.getElementById(id).classList.remove('open'); }
-  function renderAll() { updateBadge(); renderEvents(); renderLedger(); renderCrew(); }
-
-  renderAll();
-  if (gasUrl) syncFromGAS(false);
+  updateBadges();
+  applyRoleUI();
+  if (gasUrl && currentUser) syncFromGAS(false);
 </script>
 </body>
 </html>
