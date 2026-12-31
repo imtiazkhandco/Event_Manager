@@ -96,7 +96,7 @@
       box-shadow: 0 1px 3px rgba(15,23,42,0.1);
     }
 
-    /* Monthly Calendar Grid */
+    /* Monthly Calendar Grid (Detailed Event Chips) */
     .cal-head {
       display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;
     }
@@ -108,21 +108,26 @@
       font-size: 11px; font-weight: 700; color: var(--muted); padding: 4px 0;
     }
     .cal-cell {
-      min-height: 46px; border-radius: 10px; border: 1px solid transparent;
-      background: #f8fafc; padding: 5px 2px; cursor: pointer;
-      display: flex; flex-direction: column; align-items: center; gap: 3px;
-      font-size: 13px; font-weight: 600;
+      min-height: 76px; border-radius: 10px; border: 1px solid var(--border);
+      background: #f8fafc; padding: 4px 3px; cursor: pointer;
+      display: flex; flex-direction: column; align-items: stretch; gap: 3px;
+      font-size: 12px; font-weight: 700; text-align: left; overflow: hidden;
     }
-    .cal-cell.empty { background: transparent; cursor: default; }
-    .cal-cell.today { border-color: var(--primary); color: var(--primary); }
-    .cal-cell.selected { background: var(--primary); color: #fff; }
-    .cal-dots { display: flex; gap: 2px; flex-wrap: wrap; justify-content: center; }
-    .cal-dot { width: 6px; height: 6px; border-radius: 50%; }
-    .cal-dot.Confirmed { background: var(--success); }
-    .cal-dot.Tentative { background: var(--warning); }
-    .cal-dot.Completed { background: #64748b; }
-    .cal-dot.Cancelled { background: var(--danger); }
-    .cal-cell.selected .cal-dot { background: #fff; }
+    .cal-cell.empty { background: transparent; border-color: transparent; cursor: default; }
+    .cal-cell.today { border-color: var(--primary); color: var(--primary); background: #fff; }
+    .cal-cell.selected { border: 2px solid var(--primary); background: var(--primary-light); color: var(--primary); }
+    .cal-day-num { font-size: 11px; padding-left: 2px; line-height: 1; margin-bottom: 1px; }
+    .cal-ev-chip {
+      font-size: 9px; font-weight: 700; line-height: 1.2;
+      padding: 2px 3px; border-radius: 4px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      color: #fff;
+    }
+    .cal-ev-chip.Confirmed { background: var(--success); }
+    .cal-ev-chip.Tentative { background: var(--warning); }
+    .cal-ev-chip.Completed { background: #64748b; }
+    .cal-ev-chip.Cancelled { background: var(--danger); }
+    .cal-ev-more { font-size: 9px; font-weight: 700; color: var(--muted); padding-left: 2px; }
 
     /* Search & Chips */
     .search-box {
@@ -561,7 +566,7 @@
 <div id="toast" class="toast"></div>
 
 <script>
-  const STORE_KEY = 'eventpro_v11_data';
+  const STORE_KEY = 'eventpro_v12_data';
   const URL_KEY = 'eventpro_gas_url';
   const CAL_KEY = 'eventpro_cal_email';
   const SESSION_KEY = 'eventpro_session';
@@ -867,7 +872,7 @@
     toast(`${crewName(memberId)} fee updated to ${fmt(newFee)}`);
   }
 
-  // --- EVENTS LIST & CALENDAR VIEW ---
+  // --- EVENTS LIST & DETAILED CALENDAR VIEW ---
   function setEventsView(mode) {
     eventsViewMode = mode;
     document.getElementById('btnViewList').classList.toggle('active', mode === 'list');
@@ -911,8 +916,17 @@
         dateStr === todayStr ? 'today' : '',
         dateStr === calSelectedDate ? 'selected' : ''
       ].filter(Boolean).join(' ');
-      const dots = dayEvs.slice(0, 4).map(ev => `<span class="cal-dot ${ev.status}"></span>`).join('');
-      html += `<div class="${cls}" onclick="selectCalDate('${dateStr}')"><span>${d}</span><div class="cal-dots">${dots}</div></div>`;
+
+      const chips = dayEvs.slice(0, 2).map(ev => {
+        const label = `${ev.time ? ev.time + ' ' : ''}${ev.clientName}`;
+        return `<div class="cal-ev-chip ${ev.status}" title="${ev.clientName} — ${ev.eventType} (${ev.venue || ''})">${label}</div>`;
+      }).join('');
+      const more = dayEvs.length > 2 ? `<div class="cal-ev-more">+${dayEvs.length - 2} more</div>` : '';
+
+      html += `<div class="${cls}" onclick="selectCalDate('${dateStr}')">
+                 <div class="cal-day-num">${d}</div>
+                 ${chips}${more}
+               </div>`;
     }
     document.getElementById('calDaysGrid').innerHTML = html;
 
