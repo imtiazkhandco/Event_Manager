@@ -245,6 +245,40 @@
     }
     .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
     .modal-head h2 { margin: 0; font-size: 17px; }
+
+    /* Draggable Floating Chat Window */
+    #modalChat.modal-bg {
+      background: transparent;
+      pointer-events: none;
+      align-items: flex-start;
+      justify-content: flex-start;
+    }
+    #modalChat .modal {
+      pointer-events: auto;
+      position: fixed;
+      bottom: 84px;
+      right: 16px;
+      width: min(360px, calc(100vw - 24px));
+      max-height: 70vh;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      box-shadow: 0 18px 45px rgba(15, 23, 42, 0.22);
+      padding: 12px 14px 14px;
+      resize: both;
+      overflow: auto;
+    }
+    #modalChat .modal-head {
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+      padding-bottom: 8px;
+      margin-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    #modalChat .modal-head:active {
+      cursor: grabbing;
+    }
+
     .toast {
       position: fixed; top: 16px; left: 50%; transform: translateX(-50%);
       background: #0f172a; color: #fff; padding: 10px 16px; border-radius: 99px;
@@ -546,7 +580,7 @@
   </div>
 </div>
 
-<!-- MODAL: CREW / OPERATOR CONVERSATION -->
+<!-- MODAL: DRAGGABLE FLOATING CREW / OPERATOR CHAT -->
 <div id="modalChat" class="modal-bg">
   <div class="modal">
     <div class="modal-head">
@@ -566,7 +600,7 @@
 <div id="toast" class="toast"></div>
 
 <script>
-  const STORE_KEY = 'eventpro_v12_data';
+  const STORE_KEY = 'eventpro_v13_data';
   const URL_KEY = 'eventpro_gas_url';
   const CAL_KEY = 'eventpro_cal_email';
   const SESSION_KEY = 'eventpro_session';
@@ -1292,7 +1326,7 @@
     renderUsers(); toast('User deleted');
   }
 
-  // --- CREW / OPERATOR CHAT ---
+  // --- DRAGGABLE FLOATING CREW / OPERATOR CHAT ---
   function openChatModal(evId) {
     const ev = db.events.find(e => e.id === evId);
     if (!ev) return;
@@ -1310,6 +1344,50 @@
     document.getElementById('modalChat').classList.add('open');
     if (gasUrl) syncFromGAS(false);
   }
+
+  // Make #modalChat draggable by its header (mouse + touch)
+  (function initDraggableChat() {
+    const modalBg = document.getElementById('modalChat');
+    const box = modalBg.querySelector('.modal');
+    const handle = box.querySelector('.modal-head');
+    let dragging = false, startX = 0, startY = 0, origLeft = 0, origTop = 0;
+
+    function onStart(e) {
+      if (e.target.closest('button')) return;
+      const p = e.touches ? e.touches[0] : e;
+      const rect = box.getBoundingClientRect();
+      box.style.bottom = 'auto';
+      box.style.right = 'auto';
+      box.style.left = rect.left + 'px';
+      box.style.top = rect.top + 'px';
+      dragging = true;
+      startX = p.clientX;
+      startY = p.clientY;
+      origLeft = rect.left;
+      origTop = rect.top;
+    }
+
+    function onMove(e) {
+      if (!dragging) return;
+      const p = e.touches ? e.touches[0] : e;
+      const maxL = window.innerWidth - box.offsetWidth;
+      const maxT = window.innerHeight - 60;
+      const nextL = Math.max(0, Math.min(maxL, origLeft + (p.clientX - startX)));
+      const nextT = Math.max(0, Math.min(maxT, origTop + (p.clientY - startY)));
+      box.style.left = nextL + 'px';
+      box.style.top = nextT + 'px';
+    }
+
+    function onEnd() { dragging = false; }
+
+    handle.addEventListener('mousedown', onStart);
+    document.addEventListener('mousemove', onMove);
+    document.addEventListener('mouseup', onEnd);
+
+    handle.addEventListener('touchstart', onStart, { passive: true });
+    document.addEventListener('touchmove', onMove, { passive: true });
+    document.addEventListener('touchend', onEnd);
+  })();
 
   function renderChatMessages(evId) {
     const msgs = (db.messages || []).filter(m => String(m.eventId) === String(evId));
