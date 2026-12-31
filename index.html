@@ -259,7 +259,7 @@
       bottom: 84px;
       right: 16px;
       width: min(360px, calc(100vw - 24px));
-      max-height: 70vh;
+      max-height: 75vh;
       border-radius: 16px;
       border: 1px solid var(--border);
       box-shadow: 0 18px 45px rgba(15, 23, 42, 0.22);
@@ -580,7 +580,7 @@
   </div>
 </div>
 
-<!-- MODAL: DRAGGABLE FLOATING CREW / OPERATOR CHAT -->
+<!-- MODAL: DRAGGABLE FLOATING CREW / PRIVATE 1-ON-1 CHAT -->
 <div id="modalChat" class="modal-bg">
   <div class="modal">
     <div class="modal-head">
@@ -588,10 +588,16 @@
       <button class="icon-btn" onclick="closeModal('modalChat')">✕</button>
     </div>
     <input type="hidden" id="chatEventId" />
+    <div style="display:flex;align-items:center;gap:6px;margin-bottom:8px;">
+      <span style="font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap;">Send to:</span>
+      <select id="chatRecipient" onchange="renderChatMessages(document.getElementById('chatEventId').value)" style="padding:6px 8px;font-size:12px;">
+        <option value="ALL">All on this Event (Group)</option>
+      </select>
+    </div>
     <div id="chatNoteBox" class="note-box" style="margin-bottom:10px;display:none;"></div>
-    <div id="chatMessages" style="max-height:280px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;margin-bottom:12px;"></div>
+    <div id="chatMessages" style="max-height:260px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;margin-bottom:12px;"></div>
     <div style="display:flex;gap:8px;">
-      <input id="chatInput" placeholder="Message crew/CEO..." />
+      <input id="chatInput" placeholder="Write a message..." />
       <button class="btn primary" onclick="sendEventMessage()">Send</button>
     </div>
   </div>
@@ -600,7 +606,7 @@
 <div id="toast" class="toast"></div>
 
 <script>
-  const STORE_KEY = 'eventpro_v13_data';
+  const STORE_KEY = 'eventpro_v14_data';
   const URL_KEY = 'eventpro_gas_url';
   const CAL_KEY = 'eventpro_cal_email';
   const SESSION_KEY = 'eventpro_session';
@@ -631,6 +637,11 @@
     ],
     crewLedger: [],
     messages: [],
+    chatDirectory: [
+      { username: 'ceo', name: 'CEO', role: 'CEO', memberId: '' },
+      { username: 'admin', name: 'Event Organizer', role: 'ADMIN', memberId: '' },
+      { username: 'bilal', name: 'bilal', role: 'CREW', memberId: 'TM-1' }
+    ],
     users: [
       { username: 'ceo', pin: '9999', role: 'CEO', memberId: '', name: 'CEO', active: 'TRUE' },
       { username: 'admin', pin: '1234', role: 'ADMIN', memberId: '', name: 'Event Organizer', active: 'TRUE' },
@@ -747,7 +758,7 @@
   async function syncFromGAS(showMsg = false) {
     if (!gasUrl || !currentUser) { if (showMsg) toast('Demo mode'); return; }
     try {
-      const q = `?role=${encodeURIComponent(currentUser.role)}&memberId=${encodeURIComponent(currentUser.memberId || '')}`;
+      const q = `?role=${encodeURIComponent(currentUser.role)}&memberId=${encodeURIComponent(currentUser.memberId || '')}&username=${encodeURIComponent(currentUser.username || '')}`;
       const res = await fetch(gasUrl + q);
       const data = await res.json();
       if (data.status === 'ok') {
@@ -782,8 +793,12 @@
         }));
         db.messages = (data.messages || []).map(m => ({
           id: m['Message ID'], eventId: m['Event ID'], senderUsername: m['Sender Username'],
-          senderName: m['Sender Name'], role: m['Role'], message: m['Message'], timestamp: m['Timestamp']
+          senderName: m['Sender Name'], role: m['Role'], message: m['Message'],
+          timestamp: m['Timestamp'], recipient: m['Recipient'] || 'ALL'
         }));
+        if (Array.isArray(data.chatDirectory)) {
+          db.chatDirectory = data.chatDirectory;
+        }
         if (data.calendarEmail) {
           calEmail = data.calendarEmail;
           localStorage.setItem(CAL_KEY, calEmail);
@@ -1326,13 +1341,12 @@
     renderUsers(); toast('User deleted');
   }
 
-  // --- DRAGGABLE FLOATING CREW / OPERATOR CHAT ---
+  // --- DRAGGABLE FLOATING PRIVATE 1-ON-1 / GROUP CHAT ---
   function openChatModal(evId) {
     const ev = db.events.find(e => e.id === evId);
     if (!ev) return;
-    const crewNames = (ev.crew || []).map(id => crewName(id)).join(', ') || 'No Crew';
     document.getElementById('chatEventId').value = evId;
-    document.getElementById('chatTitle').textContent = `Crew Chat: ${crewNames} (${ev.clientName})`;
+    document.getElementById('chatTitle').textContent = `Chat: ${ev.clientName}`;
     const noteBox = document.getElementById('chatNoteBox');
     if (ev.notes) {
       noteBox.style.display = 'block';
@@ -1340,6 +1354,32 @@
     } else {
       noteBox.style.display = 'none';
     }
+
+    // Populate "Send to" dropdown using safe chatDirectory + assigned crew
+    const sel = document.getElementById('chatRecipient');
+    const prevVal = sel.value || 'ALL';
+    const me = currentUser.username.toLowerCase();
+    const added = new Set([me]);
+    let opts = `<option value="ALL">All on this Event (Group)</option>`;
+
+    (db.chatDirectory || []).forEach(u => {
+      const uname = String(u.username || '').toLowerCase();
+      if (!uname || added.has(uname)) return;
+      opts += `<option value="${uname}">${u.name || uname} (${u.role})</option>`;
+      added.add(uname);
+    });
+    // Fallback for any assigned crew member not yet in Users
+    (ev.crew || []).forEach(id => {
+      const nm = crewName(id);
+      const uname = nm.toLowerCase().replace(/\s+/g, '');
+      if (!added.has(uname)) {
+        opts += `<option value="${uname}">${nm} (CREW)</option>`;
+        added.add(uname);
+      }
+    });
+    sel.innerHTML = opts;
+    if ([...sel.options].some(o => o.value === prevVal)) sel.value = prevVal;
+
     renderChatMessages(evId);
     document.getElementById('modalChat').classList.add('open');
     if (gasUrl) syncFromGAS(false);
@@ -1390,27 +1430,40 @@
   })();
 
   function renderChatMessages(evId) {
-    const msgs = (db.messages || []).filter(m => String(m.eventId) === String(evId));
+    const target = (document.getElementById('chatRecipient').value || 'ALL').toLowerCase();
+    const me = currentUser.username.toLowerCase();
+
+    const msgs = (db.messages || []).filter(m => {
+      if (String(m.eventId) !== String(evId)) return false;
+      const rec = String(m.recipient || 'ALL').trim().toLowerCase();
+      const snd = String(m.senderUsername || '').trim().toLowerCase();
+      if (target === 'all') return rec === 'all';
+      return (snd === me && rec === target) || (snd === target && rec === me);
+    });
+
     document.getElementById('chatMessages').innerHTML = msgs.map(m => {
-      const isMe = currentUser && m.senderUsername === currentUser.username;
+      const isMe = m.senderUsername.toLowerCase() === me;
+      const privTag = (m.recipient && String(m.recipient).toUpperCase() !== 'ALL') ? ' 🔒' : '';
       return `
         <div style="align-self:${isMe ? 'flex-end' : 'flex-start'};max-width:85%;background:${isMe ? 'var(--primary-light)' : '#f1f5f9'};border-radius:12px;padding:8px 12px;font-size:13px;">
-          <div style="font-size:11px;font-weight:700;color:var(--muted);margin-bottom:2px;">${m.senderName} (${m.role}) · ${m.timestamp || ''}</div>
+          <div style="font-size:11px;font-weight:700;color:var(--muted);margin-bottom:2px;">${m.senderName} (${m.role})${privTag} · ${m.timestamp || ''}</div>
           <div>${m.message}</div>
         </div>`;
-    }).join('') || '<div class="meta" style="text-align:center;">No messages yet. Start the conversation!</div>';
+    }).join('') || '<div class="meta" style="text-align:center;">No messages in this thread yet.</div>';
   }
 
   async function sendEventMessage() {
     const evId = document.getElementById('chatEventId').value;
+    const recipient = document.getElementById('chatRecipient').value || 'ALL';
     const txt = document.getElementById('chatInput').value.trim();
     if (!txt) return;
     const msgObj = {
       id: 'MSG-' + Date.now().toString().slice(-6),
       eventId: evId,
-      senderUsername: currentUser.username,
+      senderUsername: currentUser.username.toLowerCase(),
       senderName: currentUser.name || currentUser.username,
       role: currentUser.role,
+      recipient: recipient === 'ALL' ? 'ALL' : recipient.toLowerCase(),
       message: txt,
       timestamp: new Date().toISOString().slice(0, 16).replace('T', ' ')
     };
@@ -1467,7 +1520,7 @@
           ${ev.notes ? `<div class="note-box"><strong>Special Note:</strong> ${ev.notes}</div>` : ''}
           ${feeLine}
           <div class="card-foot" style="justify-content:flex-end;">
-            <button class="btn primary" onclick="openChatModal('${ev.id}')">💬 Chat with CEO${msgCount ? ` (${msgCount})` : ''}</button>
+            <button class="btn primary" onclick="openChatModal('${ev.id}')">💬 Crew Chat${msgCount ? ` (${msgCount})` : ''}</button>
           </div>
         </div>
       `;
