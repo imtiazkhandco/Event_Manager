@@ -81,6 +81,49 @@
       display: grid; place-items: center; font-size: 26px; margin: 0 auto 12px;
     }
 
+    /* View Toggle (List / Calendar) */
+    .view-toggle {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+      background: #e2e8f0; padding: 4px; border-radius: 12px; margin-bottom: 12px;
+    }
+    .view-toggle button {
+      border: none; background: transparent; padding: 8px;
+      border-radius: 9px; font-size: 13px; font-weight: 700;
+      color: var(--muted); cursor: pointer;
+    }
+    .view-toggle button.active {
+      background: #fff; color: var(--primary);
+      box-shadow: 0 1px 3px rgba(15,23,42,0.1);
+    }
+
+    /* Monthly Calendar Grid */
+    .cal-head {
+      display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;
+    }
+    .cal-head strong { font-size: 15px; }
+    .cal-grid {
+      display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center;
+    }
+    .cal-dow {
+      font-size: 11px; font-weight: 700; color: var(--muted); padding: 4px 0;
+    }
+    .cal-cell {
+      min-height: 46px; border-radius: 10px; border: 1px solid transparent;
+      background: #f8fafc; padding: 5px 2px; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      font-size: 13px; font-weight: 600;
+    }
+    .cal-cell.empty { background: transparent; cursor: default; }
+    .cal-cell.today { border-color: var(--primary); color: var(--primary); }
+    .cal-cell.selected { background: var(--primary); color: #fff; }
+    .cal-dots { display: flex; gap: 2px; flex-wrap: wrap; justify-content: center; }
+    .cal-dot { width: 6px; height: 6px; border-radius: 50%; }
+    .cal-dot.Confirmed { background: var(--success); }
+    .cal-dot.Tentative { background: var(--warning); }
+    .cal-dot.Completed { background: #64748b; }
+    .cal-dot.Cancelled { background: var(--danger); }
+    .cal-cell.selected .cal-dot { background: #fff; }
+
     /* Search & Chips */
     .search-box {
       width: 100%; padding: 11px 14px; border-radius: 12px;
@@ -249,17 +292,44 @@
 </header>
 
 <main>
-  <!-- EVENTS TAB (CEO / ADMIN) -->
+  <!-- EVENTS TAB (CEO / ADMIN — WITH LIST / CALENDAR TOGGLE) -->
   <section id="tab-events" class="tab-view">
-    <input id="eventSearch" class="search-box" placeholder="Search client, venue, event type..." oninput="renderEvents()" />
-    <div class="chips" id="statusChips">
-      <button class="chip active" onclick="setStatusFilter('All', this)">All</button>
-      <button class="chip" onclick="setStatusFilter('Confirmed', this)">Confirmed</button>
-      <button class="chip" onclick="setStatusFilter('Tentative', this)">Tentative</button>
-      <button class="chip" onclick="setStatusFilter('Completed', this)">Completed</button>
-      <button class="chip" onclick="setStatusFilter('Cancelled', this)">Cancelled</button>
+    <div class="view-toggle">
+      <button id="btnViewList" class="active" onclick="setEventsView('list')">📋 List View</button>
+      <button id="btnViewCal" onclick="setEventsView('calendar')">📅 Calendar View</button>
     </div>
-    <div id="eventsList"></div>
+
+    <!-- LIST VIEW -->
+    <div id="eventsListWrap">
+      <input id="eventSearch" class="search-box" placeholder="Search client, venue, event type..." oninput="renderEvents()" />
+      <div class="chips" id="statusChips">
+        <button class="chip active" onclick="setStatusFilter('All', this)">All</button>
+        <button class="chip" onclick="setStatusFilter('Confirmed', this)">Confirmed</button>
+        <button class="chip" onclick="setStatusFilter('Tentative', this)">Tentative</button>
+        <button class="chip" onclick="setStatusFilter('Completed', this)">Completed</button>
+        <button class="chip" onclick="setStatusFilter('Cancelled', this)">Cancelled</button>
+      </div>
+      <div id="eventsList"></div>
+    </div>
+
+    <!-- CALENDAR VIEW -->
+    <div id="eventsCalWrap" style="display:none;">
+      <div class="card">
+        <div class="cal-head">
+          <button class="icon-btn" onclick="shiftCalMonth(-1)">‹</button>
+          <strong id="calMonthLabel">Month Year</strong>
+          <button class="icon-btn" onclick="shiftCalMonth(1)">›</button>
+        </div>
+        <div class="cal-grid">
+          <div class="cal-dow">Sun</div><div class="cal-dow">Mon</div><div class="cal-dow">Tue</div>
+          <div class="cal-dow">Wed</div><div class="cal-dow">Thu</div><div class="cal-dow">Fri</div>
+          <div class="cal-dow">Sat</div>
+        </div>
+        <div class="cal-grid" id="calDaysGrid"></div>
+      </div>
+      <div id="calSelectedLabel" style="font-size:13px;font-weight:700;color:var(--muted);margin:6px 2px 8px;"></div>
+      <div id="calDayEvents"></div>
+    </div>
   </section>
 
   <!-- ADD / EDIT EVENT TAB (CEO / ADMIN) -->
@@ -491,14 +561,19 @@
 <div id="toast" class="toast"></div>
 
 <script>
-  const STORE_KEY = 'eventpro_v10_data';
+  const STORE_KEY = 'eventpro_v11_data';
   const URL_KEY = 'eventpro_gas_url';
   const CAL_KEY = 'eventpro_cal_email';
   const SESSION_KEY = 'eventpro_session';
   let statusFilter = 'All';
+  let eventsViewMode = 'list';
+  let calCursor = new Date();
   let gasUrl = localStorage.getItem(URL_KEY) || '';
   let calEmail = localStorage.getItem(CAL_KEY) || '';
   let currentUser = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
+
+  const today = () => new Date().toISOString().slice(0, 10);
+  let calSelectedDate = today();
 
   const DEFAULT_DATA = {
     events: [
@@ -526,7 +601,6 @@
 
   let db = JSON.parse(localStorage.getItem(STORE_KEY) || 'null') || JSON.parse(JSON.stringify(DEFAULT_DATA));
   const fmt = n => 'PKR ' + Number(n || 0).toLocaleString('en-PK');
-  const today = () => new Date().toISOString().slice(0, 10);
   function daysUntil(dateStr) {
     if (!dateStr) return 999;
     const now = new Date(); now.setHours(0, 0, 0, 0);
@@ -793,16 +867,68 @@
     toast(`${crewName(memberId)} fee updated to ${fmt(newFee)}`);
   }
 
-  function renderEvents() {
-    const q = (document.getElementById('eventSearch').value || '').toLowerCase();
-    const list = db.events.filter(ev => (statusFilter === 'All' || ev.status === statusFilter) && `${ev.clientName} ${ev.venue} ${ev.eventType}`.toLowerCase().includes(q));
-    document.getElementById('eventsList').innerHTML = list.map(ev => {
-      const d = daysUntil(ev.date);
-      const soonTag = (ev.status !== 'Cancelled' && d >= 0 && d <= 3)
-        ? `<span class="status-pill status-Tentative" style="margin-right:4px;">${d === 0 ? 'TODAY' : d === 1 ? 'Tomorrow' : 'In ' + d + 'd'}</span>`
-        : '';
-      const msgCount = (db.messages || []).filter(m => String(m.eventId) === String(ev.id)).length;
-      return `
+  // --- EVENTS LIST & CALENDAR VIEW ---
+  function setEventsView(mode) {
+    eventsViewMode = mode;
+    document.getElementById('btnViewList').classList.toggle('active', mode === 'list');
+    document.getElementById('btnViewCal').classList.toggle('active', mode === 'calendar');
+    document.getElementById('eventsListWrap').style.display = mode === 'list' ? 'block' : 'none';
+    document.getElementById('eventsCalWrap').style.display = mode === 'calendar' ? 'block' : 'none';
+    if (mode === 'calendar') renderCalendarView();
+    else renderEvents();
+  }
+
+  function shiftCalMonth(delta) {
+    calCursor = new Date(calCursor.getFullYear(), calCursor.getMonth() + delta, 1);
+    renderCalendarView();
+  }
+
+  function selectCalDate(dateStr) {
+    calSelectedDate = dateStr;
+    renderCalendarView();
+  }
+
+  function renderCalendarView() {
+    const year = calCursor.getFullYear();
+    const month = calCursor.getMonth();
+    const monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+    document.getElementById('calMonthLabel').textContent = `${monthNames[month]} ${year}`;
+
+    const firstDay = new Date(year, month, 1).getDay();
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    const todayStr = today();
+
+    let html = '';
+    for (let i = 0; i < firstDay; i++) html += '<div class="cal-cell empty"></div>';
+
+    for (let d = 1; d <= daysInMonth; d++) {
+      const mm = String(month + 1).padStart(2, '0');
+      const dd = String(d).padStart(2, '0');
+      const dateStr = `${year}-${mm}-${dd}`;
+      const dayEvs = db.events.filter(ev => ev.date === dateStr);
+      const cls = [
+        'cal-cell',
+        dateStr === todayStr ? 'today' : '',
+        dateStr === calSelectedDate ? 'selected' : ''
+      ].filter(Boolean).join(' ');
+      const dots = dayEvs.slice(0, 4).map(ev => `<span class="cal-dot ${ev.status}"></span>`).join('');
+      html += `<div class="${cls}" onclick="selectCalDate('${dateStr}')"><span>${d}</span><div class="cal-dots">${dots}</div></div>`;
+    }
+    document.getElementById('calDaysGrid').innerHTML = html;
+
+    const selEvs = db.events.filter(ev => ev.date === calSelectedDate);
+    document.getElementById('calSelectedLabel').textContent = `Events on ${calSelectedDate} (${selEvs.length})`;
+    document.getElementById('calDayEvents').innerHTML = selEvs.map(ev => eventCardHtml(ev)).join('')
+      || '<div class="card" style="text-align:center;color:var(--muted);">No events scheduled for this date.</div>';
+  }
+
+  function eventCardHtml(ev) {
+    const d = daysUntil(ev.date);
+    const soonTag = (ev.status !== 'Cancelled' && d >= 0 && d <= 3)
+      ? `<span class="status-pill status-Tentative" style="margin-right:4px;">${d === 0 ? 'TODAY' : d === 1 ? 'Tomorrow' : 'In ' + d + 'd'}</span>`
+      : '';
+    const msgCount = (db.messages || []).filter(m => String(m.eventId) === String(ev.id)).length;
+    return `
       <div class="card">
         <div class="card-head">
           <div><h3 class="card-title">${ev.clientName}</h3><div class="card-sub">${ev.eventType || 'Event'}</div></div>
@@ -836,7 +962,17 @@
           </div>
         </div>
       </div>`;
-    }).join('') || '<div class="card" style="text-align:center;color:var(--muted);">No events found.</div>';
+  }
+
+  function renderEvents() {
+    const q = (document.getElementById('eventSearch').value || '').toLowerCase();
+    const list = db.events.filter(ev =>
+      (statusFilter === 'All' || ev.status === statusFilter) &&
+      `${ev.clientName} ${ev.venue} ${ev.eventType}`.toLowerCase().includes(q)
+    );
+    document.getElementById('eventsList').innerHTML = list.map(ev => eventCardHtml(ev)).join('')
+      || '<div class="card" style="text-align:center;color:var(--muted);">No events found.</div>';
+    if (eventsViewMode === 'calendar') renderCalendarView();
   }
 
   function renderCrewPicker(preselected = null) {
